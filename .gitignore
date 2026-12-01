@@ -7,3 +7,4 @@ android/.gradle
 android/local.properties
 dist/*.apk
 android/app/src/main/assets/
+__pycache__/
