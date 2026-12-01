@@ -327,7 +327,7 @@ function renderMeasures() {
 }
 function renderProf() {
   const gg = calc(), tgp = targets(gg.goal), nm = String(P.name || '').trim();
-  $('#pAv').textContent = nm ? nm[0].toUpperCase() : '?'; $('#pWho').textContent = nm || 'Dein Profil';
+  $('#pWho').textContent = nm || 'Dein Profil';
   $('#pWho2').textContent = +P.weight ? `${de(+P.weight, 1)} kg${+P.goal ? ' · Ziel ' + de(+P.goal, 1) + ' kg' : ''}` : 'Daten eintragen';
   $('#pGoals').innerHTML = `<div><small class="cg">Kalorien</small><b>${de(gg.goal)} kcal</b></div><div><small class="co">Eiweiß</small><b>${r0(tgp.p)} g</b></div><div><small class="cc">Wasser</small><b>${de((+P.water || 2500) / 1000, 1)} l</b></div>`;
   const pace = +P.pace; $('#vPace').textContent = pace ? `${pace > 0 ? '−' : '+'}${de(Math.abs(pace), 2)} kg/Woche` : 'Halten';
