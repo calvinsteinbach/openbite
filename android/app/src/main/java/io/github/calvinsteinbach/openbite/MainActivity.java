@@ -235,7 +235,7 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         // Zurück schließt zuerst offene Fenster in der Oberfläche (Hinzufügen, Kopieren)
-        web.evaluateJavascript("(function(){var s=['#sheet','#copySheet'];for(var i=0;i<s.length;i++){var e=document.querySelector(s[i]);"
+        web.evaluateJavascript("(function(){var s=['#sheet','#copySheet','#sportSheet'];for(var i=0;i<s.length;i++){var e=document.querySelector(s[i]);"
                 + "if(e&&!e.hidden){document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));return 1}}return 0})()", r -> {
             if (!"1".equals(r)) MainActivity.super.onBackPressed();
         });
