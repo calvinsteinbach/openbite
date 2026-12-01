@@ -359,3 +359,9 @@ textarea{font:inherit;font-size:16px;line-height:22px;color:var(--ink);backgroun
 #ttl{font-size:clamp(26px,8vw,34px)}
 .rings .ringlogo circle{fill:var(--ink);stroke:none}
 .rings mask circle{fill:#000;stroke:none}
+
+/* Android-App (html.app) gegenüber Web-Version */
+html:not(.app) .apponly{display:none!important}
+html.app #logout{display:none}
+html.app:not(.camfallback) #cam{display:none}
+#scanBtn{margin:0 0 4px}

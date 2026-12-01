@@ -514,10 +514,12 @@ function cpAsDish() {
 
 // ---------- Kurze Meldung ----------
 let toastT = 0;
+window.obToast = msg => toast(msg);
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; t.classList.remove('go'); void t.offsetWidth; t.classList.add('go'); clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3600); }
 
 // ---------- Glas (Lichtbrechung nur in Chrome, sonst Unschärfe) und Tab-Linse ----------
-const REFR = (() => { const u = navigator.userAgent; return !!window.chrome && /Chrome\//.test(u) && !/CriOS|FxiOS|EdgiOS|Firefox/.test(u); })();
+// In der Android-App (window.OB_APP) ohne Lichtbrechung: in der WebView verzerrte sie Text.
+const REFR = (() => { const u = navigator.userAgent; return !window.OB_APP && !!window.chrome && /Chrome\//.test(u) && !/CriOS|FxiOS|EdgiOS|Firefox/.test(u); })();
 if (REFR) document.documentElement.classList.add('refr');
 const NS = 'http://www.w3.org/2000/svg', FM = {}; let defs = null;
 function sq(x) { return Math.pow(1 - Math.pow(1 - x, 4), .25); }
@@ -707,6 +709,13 @@ function zxingDecode(src, sx, sy, sw, sh) {
 }
 let camToken = 0;
 async function startCam() {
+  // Android-App: Google-Scanner (ML Kit) statt Kamera in der Oberfläche
+  if (window.OB_APP && window.obScan) {
+    $('#bcMsg').textContent = 'Scanner öffnet …';
+    const c = await window.obScan();
+    if (c === null) { document.documentElement.classList.add('camfallback'); } // Scanner nicht verfügbar: Kamera in der Oberfläche
+    else { if (c) { $('#bcCode').value = normEan(c); lookup(c); } else $('#bcMsg').textContent = 'Kein Barcode gescannt. Tippe auf „Barcode scannen“ oder gib die Nummer ein.'; return; }
+  }
   const my = ++camToken;
   $('#bcMsg').textContent = 'Kamera startet…'; lastCode = '';
   if (!navigator.mediaDevices?.getUserMedia) { $('#bcMsg').textContent = 'Live-Kamera geht hier nicht. Nutze das Foto oder tipp die Nummer ein.'; return; }
@@ -802,6 +811,7 @@ document.addEventListener('click', e => {
   else if (ds.pick && ds.pick.startsWith('d:')) { const x = lists.d[+ds.pick.slice(2)]; if (x) { const d = getDay(cur); d[$('#shMeal').value].push(...JSON.parse(JSON.stringify(x.items))); saveDay(cur); renderDiary(); closeSheet(); } }
   else if (ds.pick) { const [l, i] = ds.pick.split(':'); const f = lists[l] && lists[l][+i]; if (f) { if (f.k === null) pickOffByEan(f); else pick(f); } }
   else if (b.id === 'aAdd') addPicked();
+  else if (b.id === 'scanBtn') startCam();
   else if (b.id === 'shClose') closeSheet();
   else if (b.id === 'logout') { api('POST', '/api/logout', {}).finally(showLogin); }
   else if (b.id === 'dPrev' || b.id === 'dNext') { cur = shift(cur, b.id === 'dPrev' ? -1 : 1); renderDiary(); ensureDay(cur).then(renderDiary); }
@@ -901,6 +911,6 @@ async function boot() {
 // Kein Zoomen per Geste (Safari ignoriert user-scalable=no)
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('gesturechange', e => e.preventDefault());
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+if ('serviceWorker' in navigator && !window.OB_APP) navigator.serviceWorker.register('/sw.js').catch(() => {});
 boot();
 }

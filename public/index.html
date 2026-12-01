@@ -189,12 +189,13 @@
     <h2 class="grp">Daten</h2>
     <section class="sec first"><h3 class="sh">Export und Konto</h3>
       <div class="card list">
-        <a class="irow link" href="/api/export">Export als JSON<svg viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg></a>
+        <a class="irow link" href="/api/export" id="exportLink">Export als JSON<svg viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg></a>
+        <button class="irow link apponly" id="importBtn">Sicherung importieren<svg viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg></button>
         <button class="irow link red" id="logout">Abmelden</button>
       </div>
       <p class="note">Nährwerte der Grundnahrungsmittel: Max Rubner-Institut (2025), <a href="https://doi.org/10.25826/Data20251217-134202-0" rel="noopener">Bundeslebensmittelschlüssel (BLS) 4.0</a>, Lizenz CC BY 4.0, Werte für die App umgerechnet und ausgewählt. Produktdaten von <a href="https://world.openfoodfacts.org" rel="noopener">Open Food Facts</a>, Lizenz ODbL; sie werden von Nutzern gepflegt und können Fehler enthalten.</p>
     </section>
-    <footer class="about"><img src="/icon-192.png?v=19" alt=""><b>OpenBite</b><span>track calories. not subscriptions</span><small>Version 1.0 · von Calvin Steinbach</small></footer>
+    <footer class="about"><img src="/icon-192.png?v=19" alt=""><b>OpenBite</b><span>track calories. not subscriptions</span><small><span id="appVer">Version 1.0</span> · von Calvin Steinbach</small></footer>
   </section>
 </div>
 
@@ -229,6 +230,7 @@
     </div>
 
     <div id="m-scan" hidden>
+      <button class="btn wide apponly" id="scanBtn">Barcode scannen</button>
       <div class="cam" id="cam"><video id="video" playsinline muted></video><div class="frame" id="frame"></div></div>
       <p class="note center" id="bcMsg">Barcode in den Rahmen halten.</p>
       <form class="card list" id="bcForm">
