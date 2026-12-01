@@ -887,7 +887,7 @@ document.addEventListener('click', e => {
   else if (ds.mo) { const k = ds.mo + cur; openMeals.has(k) ? openMeals.delete(k) : openMeals.add(k); renderDiary(); }
   else if (b.id === 'fab') openSheet(defaultMeal());
   else if (b.id === 'tW') { const d = getDay(cur); d.water = (+d.water || 0) + 250; saveDay(cur); renderDiary(); toast(`Wasser: ${de(d.water / 1000, 2)} l`, () => { d.water = Math.max(0, d.water - 250); saveDay(cur); renderDiary(); }); }
-  else if (b.id === 'tS') { $('#more').open = true; setTimeout(() => { $('#steps').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('#steps').focus(); }, 60); }
+  else if (b.id === 'tS') { setTimeout(() => { $('#steps').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('#steps').focus(); }, 60); }
   else if (b.id === 'tB') $('#sportAdd').click();
   else if (b.id === 'scanIc') mode('scan');
   else if (b.id === 'allStages') { allStages = !allStages; tickFast(); }
