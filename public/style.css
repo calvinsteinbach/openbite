@@ -553,3 +553,6 @@ details.disc.in>summary .sq+span{flex:1}
 .res li .qchip{padding:0 10px!important;min-height:0;height:32px;display:inline-flex;justify-content:center}
 .card.set>*+*,.card.discs>*+*{border-top:.5px solid var(--sep)}
 .res li .rmain{display:flex!important;flex-direction:column;justify-content:center!important;align-items:flex-start;gap:2px}
+/* Profil-Symbole einfarbig, ohne bunte Kacheln */
+.sq{background:none!important;color:var(--mut);width:24px;height:24px;border-radius:0}
+.sq svg{width:22px;height:22px;stroke-width:1.7}
