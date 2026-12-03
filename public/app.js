@@ -143,12 +143,23 @@ function renderStrip() {
     const dt = new Date(k + 'T12:00:00');
     const raw = days[k] || lsGet('day-' + k), dd = raw ? Object.assign(emptyDay(), raw) : null, has = hasEntries(dd);
     const tt = has ? totals(dd) : null, over = has && (GAIN() ? k < t : true) && missed(tt.kcal, g + tt.burn);
-    h += `<button class="chip${dt.getDay() === 1 ? ' wks' : ''}${k === cur ? ' on' : ''}${k === t ? ' today' : ''}${has ? ' ok' : ''}${over ? ' over' : ''}" data-day="${k}" aria-label="${longDate(k)}"${k === cur ? ' aria-current="date"' : ''}><small>${dt.toLocaleDateString('de-DE', { weekday: 'short' }).slice(0, 2)}</small><b>${dt.getDate()}</b></button>`;
+    const pct = has ? Math.min(1, tt.kcal / Math.max(1, g + tt.burn)) : 0, C = 106.8;
+    h += `<button class="dy${dt.getDay() === 1 ? ' wks' : ''}${k === cur ? ' on' : ''}${k === t ? ' today' : ''}${k > t ? ' fut' : ''}${over ? ' over' : ''}" data-day="${k}" aria-label="${longDate(k)}${has ? `, ${de(r0(tt.kcal))} kcal` : ''}"${k === cur ? ' aria-current="date"' : ''}><small>${dt.toLocaleDateString('de-DE', { weekday: 'short' }).slice(0, 2)}</small><span class="dr"><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="tr" cx="20" cy="20" r="17"/>${pct ? `<circle class="pr" cx="20" cy="20" r="17" stroke-dasharray="${(pct * C).toFixed(1)} ${C}"/>` : ''}</svg><b>${dt.getDate()}</b></span></button>`;
   }
   const keep = s.scrollLeft, first = s.firstElementChild && s.firstElementChild.dataset.day;
   s.innerHTML = h;
   if (centered !== cur) { const m = s.querySelector(`[data-day="${monday(cur)}"]`); if (m && s.clientWidth) { s.scrollLeft = m.offsetLeft - s.firstElementChild.offsetLeft; centered = cur; } }
   else if (first) { const f = s.querySelector(`[data-day="${first}"]`); s.scrollLeft = keep + (f ? f.offsetLeft - s.firstElementChild.offsetLeft : 0); }
+  stripHead();
+}
+// Monat über der Leiste und „Heute“-Knopf, wenn man woanders ist
+function stripHead() {
+  const s = $('#strip'), w = s.clientWidth / 7; if (!w) return;
+  const i = Math.max(0, Math.round(s.scrollLeft / w)), mid = s.children[i + 3]; if (!mid) return;
+  const d = new Date(mid.dataset.day + 'T12:00:00'), t = tk();
+  $('#stMon').textContent = d.toLocaleDateString('de-DE', d.getFullYear() === new Date().getFullYear() ? { month: 'long' } : { month: 'long', year: 'numeric' });
+  const wk = [...s.children].slice(i, i + 7).some(c => c.dataset.day === t);
+  $('#stToday').hidden = wk && cur === t;
 }
 let stripBusy = false;
 function stripEdge() {
@@ -162,7 +173,8 @@ function stripEdge() {
     renderStrip(); stripBusy = false;
   });
 }
-for (const ev of ['scroll', 'scrollend', 'touchend']) $('#strip').addEventListener(ev, () => setTimeout(stripEdge, ev === 'touchend' ? 400 : 0), { passive: true });
+for (const ev of ['scroll', 'scrollend', 'touchend']) $('#strip').addEventListener(ev, () => setTimeout(() => { stripEdge(); stripHead(); }, ev === 'touchend' ? 400 : 0), { passive: true });
+$('#stToday').addEventListener('click', () => { cur = tk(); centered = null; renderDiary(); ensureDay(cur).then(renderDiary); });
 // Ausweichlösung (Safari meldet nicht jedes Scrollen): Rand der Leiste beobachten
 if ('IntersectionObserver' in window) {
   const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) stripEdge(); }, { root: $('#strip'), threshold: 0 });
