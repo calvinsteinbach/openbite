@@ -128,16 +128,45 @@ let centered = null;
 const openMeals = new Set();
 // Vorgewählte Mahlzeit nach Uhrzeit: <10 Frühstück, <15 Mittagessen, <17 Snacks, sonst Abendessen
 const defaultMeal = () => { const h = new Date().getHours(); return h < 10 ? 'fr' : h < 15 ? 'mi' : h < 17 ? 'sn' : 'ab'; };
+// Tagesleiste: ganze Wochen (Mo–So), durchgehend scrollbar, rastet auf Wochen ein; lädt am Rand weitere Wochen nach
+const monday = k => { const d = new Date(k + 'T12:00:00'); return shift(k, -((d.getDay() + 6) % 7)); };
+let stripFrom = null, stripTo = null;
+function stripRange() {
+  const t = tk(), lo = monday(cur < t ? cur : t), hi = shift(monday(cur > t ? cur : t), 6);
+  if (!stripFrom || lo < stripFrom) stripFrom = shift(lo, -7 * 8);
+  if (!stripTo || hi > stripTo) stripTo = shift(hi, 7 * 4);
+}
 function renderStrip() {
+  stripRange();
   const t = tk(), g = calc().goal, s = $('#strip'); let h = '';
-  for (let i = -27; i <= 3; i++) {
-    const k = shift(t, i), dt = new Date(k + 'T12:00:00');
+  for (let k = stripFrom; k <= stripTo; k = shift(k, 1)) {
+    const dt = new Date(k + 'T12:00:00');
     const raw = days[k] || lsGet('day-' + k), dd = raw ? Object.assign(emptyDay(), raw) : null, has = hasEntries(dd);
     const tt = has ? totals(dd) : null, over = has && (GAIN() ? k < t : true) && missed(tt.kcal, g + tt.burn);
-    h += `<button class="chip${k === cur ? ' on' : ''}${k === t ? ' today' : ''}${has ? ' ok' : ''}${over ? ' over' : ''}" data-day="${k}" aria-label="${longDate(k)}"${k === cur ? ' aria-current="date"' : ''}><small>${dt.toLocaleDateString('de-DE', { weekday: 'short' }).slice(0, 2)}</small><b>${dt.getDate()}</b></button>`;
+    h += `<button class="chip${dt.getDay() === 1 ? ' wks' : ''}${k === cur ? ' on' : ''}${k === t ? ' today' : ''}${has ? ' ok' : ''}${over ? ' over' : ''}" data-day="${k}" aria-label="${longDate(k)}"${k === cur ? ' aria-current="date"' : ''}><small>${dt.toLocaleDateString('de-DE', { weekday: 'short' }).slice(0, 2)}</small><b>${dt.getDate()}</b></button>`;
   }
+  const keep = s.scrollLeft, first = s.firstElementChild && s.firstElementChild.dataset.day;
   s.innerHTML = h;
-  if (centered !== cur) { const on = s.querySelector('.chip.on'); if (on && s.clientWidth) { s.scrollLeft = on.offsetLeft - s.clientWidth / 2 + on.offsetWidth / 2; centered = cur; } }
+  if (centered !== cur) { const m = s.querySelector(`[data-day="${monday(cur)}"]`); if (m && s.clientWidth) { s.scrollLeft = m.offsetLeft - s.firstElementChild.offsetLeft; centered = cur; } }
+  else if (first) { const f = s.querySelector(`[data-day="${first}"]`); s.scrollLeft = keep + (f ? f.offsetLeft - s.firstElementChild.offsetLeft : 0); }
+}
+let stripBusy = false;
+function stripEdge() {
+  const s = $('#strip'); if (stripBusy || !s.clientWidth) return;
+  const nearL = s.scrollLeft < s.clientWidth * 1.5, nearR = s.scrollLeft > s.scrollWidth - s.clientWidth * 2.5;
+  if (!nearL && !nearR) return;
+  stripBusy = true;
+  requestAnimationFrame(() => {
+    if (nearL) stripFrom = shift(stripFrom, -7 * 8);
+    if (nearR) stripTo = shift(stripTo, 7 * 8);
+    renderStrip(); stripBusy = false;
+  });
+}
+for (const ev of ['scroll', 'scrollend', 'touchend']) $('#strip').addEventListener(ev, () => setTimeout(stripEdge, ev === 'touchend' ? 400 : 0), { passive: true });
+// Ausweichlösung (Safari meldet nicht jedes Scrollen): Rand der Leiste beobachten
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) stripEdge(); }, { root: $('#strip'), threshold: 0 });
+  new MutationObserver(() => { io.disconnect(); const s = $('#strip'); if (s.children.length > 14) { io.observe(s.children[7]); io.observe(s.children[s.children.length - 8]); } }).observe($('#strip'), { childList: true });
 }
 function renderDiary() {
   const d = getDay(cur), t = totals(d), g = calc(), budget = g.goal + t.burn, left = budget - t.kcal, over = left < 0;
