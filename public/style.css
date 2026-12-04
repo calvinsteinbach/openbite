@@ -695,3 +695,15 @@ details.disc.in>.note,.discs details.disc.in>.note{margin:8px 16px 14px!importan
 .sec>.note,.card+.note{margin:8px 16px 0}
 .card .irow:not(.col):not(.addrow):not(.wrow):not(.link) :is(input,select){height:32px!important;min-height:0!important;line-height:32px}
 .card .irow.sumrow>span:first-child{white-space:normal!important;overflow:visible}
+/* Logo überall gleich: Indigo-Donut */
+.avatar{background:none!important;box-shadow:none!important;overflow:visible!important;border-radius:0}
+.avatar .alogo{width:56px;height:56px;overflow:visible}
+.alogo .dk{fill:light-dark(#5856d6,#5e5ce6)}
+.alogo .gz{fill:light-dark(#7d7bf0,#8583ff);stroke:var(--card);stroke-width:13;stroke-linejoin:round}
+.alogo .bgf{fill:var(--card)}
+.alogo .cr{display:none}
+.about .alogo .gz{stroke:var(--bg)}.about .alogo .bgf{fill:var(--bg)}
+.ringlogo{opacity:1!important}
+.rings .alogo circle{stroke:none!important;stroke-width:0!important;stroke-dasharray:none!important}
+.rings .alogo .dk{fill:light-dark(#5856d6,#5e5ce6)!important}
+.rings .alogo .bgf,.rings .alogo .bgf circle,.rings .alogo .bgf rect{fill:var(--card)!important}

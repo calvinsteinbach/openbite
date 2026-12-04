@@ -2,7 +2,7 @@
 <resources>
     <!-- Hell/Dunkel folgt der Systemeinstellung; Leisten durchsichtig (Vollbild). -->
     <color name="bg">#FFF2F2F7</color>
-    <color name="icon_bg">#FF000000</color>
+    <color name="icon_bg">#FFFFFFFF</color>
     <style name="AppTheme" parent="android:Theme.DeviceDefault.DayNight">
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
