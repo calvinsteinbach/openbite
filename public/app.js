@@ -815,7 +815,7 @@ function openSheet(m) {
 }
 function closeSheet() { stopCam(); $('#sheet').hidden = true; }
 function mode(m) {
-  document.querySelectorAll('#shSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  document.querySelectorAll('#shSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === (m === 'scan' ? 'search' : m))); // Scannen gehört zu „Suchen“
   for (const x of ['search', 'scan', 'own', 'quick']) $('#m-' + x).hidden = x !== m;
   if (m === 'scan') startCam(); else stopCam();
 }
