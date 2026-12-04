@@ -663,3 +663,35 @@ body{padding-bottom:calc(var(--tb-b) + 150px)!important}
 .about small{font-size:12px!important;line-height:16px;color:var(--ter)!important;margin:0!important}
 .about small span{font-size:inherit!important;color:inherit!important}
 html:not(.t-diary) body{padding-bottom:calc(var(--tb-b) + 84px)!important}
+/* ===== Einheitliche Abstände in allen Karten =====
+   Inhaltskarten: 16 px Innenabstand. Listenzeilen: 16 px links/rechts, 10 px oben/unten, mind. 52 px hoch.
+   Trennlinien: links und rechts 16 px eingerückt. Hinweise in Karten: 8 px oben, 16 px seitlich, 14 px unten. */
+.card:not(.list){padding:16px!important}
+.card :is(.irow,.srow,ul.list>li,li.stage,#sport>.erow):not(.col){padding:10px 16px!important;min-height:52px;box-sizing:border-box}
+.card .irow.col{padding:10px 16px 14px!important}
+.card .irow.wrow{padding:10px 16px 12px!important}
+.card .mrow{padding-right:16px!important;min-height:60px}
+.card .mrow .mmain{padding-top:10px;padding-bottom:10px}
+.card :is(li,.irow,.erow,.wk)::before{left:16px!important;right:16px!important}
+.mrow+.mrow::before,.mbody+.mrow::before{left:16px!important;right:16px!important}
+/* aufgeklappte Mahlzeit: Einträge bündig zwischen den Rändern */
+.mbody{margin:0 16px!important;border-top:.5px solid var(--sep)}
+.mbody .erow{padding-left:0!important;padding-right:0!important}
+.mbody .erow::before{display:none}
+.mbody .erow+.erow{border-top:.5px solid var(--sep)}
+/* Gruppen mit Aufklapp-Zeilen: Linien ebenfalls eingerückt */
+.card.set>*+*,.card.discs>*+*,.discs>details+details,.set>*+*{border-top:0!important}
+.card.set>*,.card.discs>*{position:relative}
+.card.set>*+*::before,.card.discs>*+*::before{content:'';position:absolute;top:0;left:16px;right:16px;height:.5px;background:var(--sep);z-index:1}
+details.disc.in>summary{padding:0 16px!important;min-height:52px}
+details.disc.in>.list,details.disc.in>ul,details.disc.in>form,details.disc.in>.calcbox{margin:0!important;border-top:0!important;position:relative}
+details.disc.in>.list::before,details.disc.in>ul::before,details.disc.in>form::before,details.disc.in>.calcbox::before{content:'';position:absolute;top:0;left:16px;right:16px;height:.5px;background:var(--sep)}
+details.disc.in>.calcbox{padding:12px 16px 4px!important}
+details.disc.in>.note,.discs details.disc.in>.note{margin:8px 16px 14px!important}
+/* Nährwert-Zeile: eine Zeile, kleiner */
+.card .irow.sumrow>span:first-child{flex:1;max-width:none;font-size:15px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Abstand zwischen Abschnitten überall gleich */
+.sec{margin-top:32px}
+.sec>.note,.card+.note{margin:8px 16px 0}
+.card .irow:not(.col):not(.addrow):not(.wrow):not(.link) :is(input,select){height:32px!important;min-height:0!important;line-height:32px}
+.card .irow.sumrow>span:first-child{white-space:normal!important;overflow:visible}

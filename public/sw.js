@@ -1,6 +1,6 @@
 // Einfacher Service Worker: App-Hülle offline verfügbar, Daten immer frisch vom Server.
-const CACHE = 'openbite-v40';
-const SHELL = ['/', '/style.css?v=40', '/app.js?v=40', '/vendor/zxing.min.js', '/manifest.webmanifest', '/icon.svg'];
+const CACHE = 'openbite-v42';
+const SHELL = ['/', '/style.css?v=42', '/app.js?v=42', '/vendor/zxing.min.js', '/manifest.webmanifest', '/icon.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
