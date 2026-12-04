@@ -11,9 +11,9 @@
 <title>OpenBite</title>
 <meta name="description" content="track calories. not subscriptions">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/icon.svg?v=34" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/icon-180.png?v=34">
-<link rel="stylesheet" href="/style.css?v=34">
+<link rel="icon" href="/icon.svg?v=36" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png?v=36">
+<link rel="stylesheet" href="/style.css?v=36">
 </head>
 <body>
 <div id="splash" aria-hidden="true">
@@ -154,11 +154,22 @@
   <!-- Profil -->
   <section id="v-prof" hidden>
     <div class="card psum">
-      <div class="who"><span class="avatar" aria-hidden="true"><img src="/icon.svg?v=34" alt=""></span><div><b id="pWho">Dein Profil</b><small id="pWho2"></small></div><button class="linkbtn" id="pEdit" type="button">Bearbeiten</button></div>
+      <div class="who"><span class="avatar" aria-hidden="true"><img src="/icon.svg?v=36" alt=""></span><div><b id="pWho">Dein Profil</b><small id="pWho2"></small></div><button class="linkbtn" id="pEdit" type="button">Bearbeiten</button></div>
       <div class="goals" id="pGoals"></div>
     </div>
     <p class="note" id="calcNote"></p>
 
+    <h3 class="sh small">Körperdaten</h3>
+    <div class="card list body" id="bodyCard">
+          <label class="irow"><span>Vorname</span><input id="pName" autocomplete="given-name" placeholder="für die Begrüßung" maxlength="30"></label>
+          <label class="irow"><span>Geschlecht</span><select id="pSex"><option value="m">männlich</option><option value="w">weiblich</option></select></label>
+          <label class="irow"><span>Alter</span><span class="iv"><input id="pAge" type="number" inputmode="numeric" min="14" max="99"><em>Jahre</em></span></label>
+          <label class="irow"><span>Größe</span><span class="iv"><input id="pH" type="number" inputmode="numeric" min="120" max="230"><em>cm</em></span></label>
+          <label class="irow"><span>Gewicht</span><span class="iv"><input id="pW" type="number" step="0.1" inputmode="decimal" min="30" max="300"><em>kg</em></span></label>
+          <label class="irow"><span>Zielgewicht</span><span class="iv"><input id="pGoal" type="number" step="0.1" inputmode="decimal" min="30" max="300"><em>kg</em></span></label>
+          <label class="irow"><span>Schrittziel</span><span class="iv"><input id="pSteps" type="number" inputmode="numeric" step="500" min="1000" max="50000"><em>Schritte</em></span></label>
+          <label class="irow"><span>Wasserziel</span><span class="iv"><input id="pWater" type="number" inputmode="numeric" step="250" min="500" max="6000"><em>ml</em></span></label>
+    </div>
     <h3 class="sh small">Ziele</h3>
     <div class="card list set">
       <label class="srow"><i class="sq" style="background:var(--sq-o)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l5-5 4 4 7-7M14 8h6v6"/></svg></i><span>Tempo</span><em id="vPace"></em><svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg><select id="pPace">
@@ -176,18 +187,7 @@
           <option value="1.725">Sehr aktiv (täglich Sport)</option>
         </select></label>
       <label class="srow"><i class="sq" style="background:var(--sq-i)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg></i><span>Makros</span><em id="vMacro"></em><svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg><select id="pMacro"></select></label>
-      <details class="disc in" id="bodyDisc"><summary><i class="sq" style="background:var(--sq-c)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/></svg></i><span>Körperdaten und Ziele</span></summary>
-        <div class="list">
-          <label class="irow"><span>Vorname</span><input id="pName" autocomplete="given-name" placeholder="für die Begrüßung" maxlength="30"></label>
-          <label class="irow"><span>Geschlecht</span><select id="pSex"><option value="m">männlich</option><option value="w">weiblich</option></select></label>
-          <label class="irow"><span>Alter</span><span class="iv"><input id="pAge" type="number" inputmode="numeric" min="14" max="99"><em>Jahre</em></span></label>
-          <label class="irow"><span>Größe</span><span class="iv"><input id="pH" type="number" inputmode="numeric" min="120" max="230"><em>cm</em></span></label>
-          <label class="irow"><span>Gewicht</span><span class="iv"><input id="pW" type="number" step="0.1" inputmode="decimal" min="30" max="300"><em>kg</em></span></label>
-          <label class="irow"><span>Zielgewicht</span><span class="iv"><input id="pGoal" type="number" step="0.1" inputmode="decimal" min="30" max="300"><em>kg</em></span></label>
-          <label class="irow"><span>Schrittziel</span><span class="iv"><input id="pSteps" type="number" inputmode="numeric" step="500" min="1000" max="50000"><em>Schritte</em></span></label>
-          <label class="irow"><span>Wasserziel</span><span class="iv"><input id="pWater" type="number" inputmode="numeric" step="250" min="500" max="6000"><em>ml</em></span></label>
-        </div>
-      </details>
+
       <details class="disc in"><summary><i class="sq" style="background:var(--sq-gr)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h4"/></svg></i><span>Berechnung</span></summary>
         <div id="calc" class="calcbox"></div>
         <p class="note">Grundumsatz nach Mifflin-St Jeor mal Aktivitätsfaktor, minus Defizit (7.700 kcal pro kg). Das Ziel geht nicht unter 1.500 kcal (Männer) bzw. 1.200 kcal (Frauen).</p>
@@ -208,7 +208,7 @@
       <details class="disc in"><summary><i class="sq" style="background:var(--sq-gr)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h0"/></svg></i><span>Quellen und Lizenzen</span></summary><p class="note">Nährwerte der Grundnahrungsmittel: Max Rubner-Institut (2025), <a href="https://doi.org/10.25826/Data20251217-134202-0" rel="noopener">Bundeslebensmittelschlüssel (BLS) 4.0</a>, Lizenz CC BY 4.0, Werte für die App umgerechnet und ausgewählt. Produktdaten von <a href="https://world.openfoodfacts.org" rel="noopener">Open Food Facts</a>, Lizenz ODbL; sie werden von Nutzern gepflegt und können Fehler enthalten.</p></details>
       <button class="srow link red" id="logout" type="button"><span>Abmelden</span></button>
     </div>
-    <footer class="about"><img src="/icon-192.png?v=34" alt=""><b>OpenBite</b><span>track calories. not subscriptions</span><small><span id="appVer">Version 1.0</span> · von Calvin Steinbach</small></footer>
+    <footer class="about"><img src="/icon-192.png?v=36" alt=""><b>OpenBite</b><span>track calories. not subscriptions</span><small><span id="appVer">Version 1.0</span> · von Calvin Steinbach</small></footer>
   </section>
 </div>
 
@@ -322,6 +322,6 @@
 <div class="toast" id="toast" hidden></div>
 
 <script src="/vendor/zxing.min.js" defer></script>
-<script src="/app.js?v=34" defer></script>
+<script src="/app.js?v=36" defer></script>
 </body>
 </html>

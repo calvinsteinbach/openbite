@@ -386,7 +386,7 @@ function renderProf() {
   $('#vAct').textContent = ({ '1.2': 'Kaum aktiv', '1.375': 'Leicht aktiv', '1.55': 'Mäßig aktiv', '1.725': 'Sehr aktiv' })[String(P.act)] || '';
   $('#vMacro').textContent = (MACROS[P.macro] || MACROS.std)[3].split(' (')[0];
   $('#cFav').textContent = (P.favs || []).length || ''; $('#cDish').textContent = (P.dishes || []).length || ''; $('#cOwn').textContent = (P.custom || []).length || '';
-  $('#pName').value = P.name || ''; $('#pSex').value = P.sex; $('#pAge').value = P.age; $('#pH').value = P.height; $('#pW').value = P.weight; $('#pGoal').value = P.goal; document.querySelectorAll('#bodyDisc .iv input').forEach(i => { i.style.width = Math.max(1, String(i.value || '').length) + 0.15 + 'ch'; });
+  $('#pName').value = P.name || ''; $('#pSex').value = P.sex; $('#pAge').value = P.age; $('#pH').value = P.height; $('#pW').value = P.weight; $('#pGoal').value = P.goal;
   $('#pAct').value = String(P.act); $('#pPace').value = String(P.pace); $('#pWater').value = P.water;
   if (!$('#pMacro').options.length) $('#pMacro').innerHTML = Object.entries(MACROS).map(([k, m]) => `<option value="${k}">${m[3]}</option>`).join('');
   $('#pMacro').value = P.macro || 'std'; $('#pSteps').value = P.stepGoal || 8000;
@@ -408,6 +408,7 @@ function renderProf() {
   $('#calcNote').hidden = !$('#calcNote').textContent;
   $('#ownList').innerHTML = P.custom.map((f, i) => `<li class="erow"><div><b>${esc(f.n)}</b><small>${de(f.k, 1)} kcal pro 100 g${f.u ? ' · ' + esc(f.u) + ' = ' + de(f.ug) + ' g' : ''}${f.ean ? ' · EAN ' + esc(f.ean) : ''}</small></div><span></span><button class="x" data-odel="${i}" aria-label="${esc(f.n)} löschen">${XSVG}</button></li>`).join('')
     || '<li class="empty">Noch keine. Leg sie beim Hinzufügen unter „Eigenes“ an.</li>';
+  fitAll();
 }
 
 const TITLES = { fast: ['Fasten'], prog: ['Fortschritt'], prof: ['Profil'] };
@@ -944,7 +945,7 @@ document.addEventListener('click', e => {
   else if (b.id === 'tB') $('#sportAdd').click();
   else if (b.id === 'scanIc') mode('scan');
   else if (b.id === 'allStages') { allStages = !allStages; tickFast(); }
-  else if (b.id === 'pEdit') { $('#bodyDisc').open = true; setTimeout(() => $('#bodyDisc').scrollIntoView({ block: 'start', behavior: 'smooth' }), 60); }
+  else if (b.id === 'pEdit') { setTimeout(() => $('#bodyCard').scrollIntoView({ block: 'center', behavior: 'smooth' }), 60); }
   else if (ds.qa) { const [l, i] = ds.qa.split(':'), f = lists[l] && lists[l][+i]; if (f && f.k !== null) { pick(f); addPicked(true); } else if (f) pickOffByEan(f); }
   else if (b.id === 'shClose') closeSheet();
   else if (b.id === 'logout') { api('POST', '/api/logout', {}).finally(showLogin); }
@@ -1085,9 +1086,9 @@ document.addEventListener('focusout', e => {
 }, true);
 
 // Körperdaten: Zahlenfelder so breit wie ihr Inhalt, damit Wert und Einheit bündig rechts stehen
-const fitIv = i => { i.style.width = Math.max(1, String(i.value || i.placeholder || '').length) + 0.15 + 'ch'; };
-document.querySelectorAll('#bodyDisc .iv input').forEach(i => { fitIv(i); i.addEventListener('input', () => fitIv(i)); });
-$('#bodyDisc').addEventListener('toggle', () => document.querySelectorAll('#bodyDisc .iv input').forEach(fitIv));
+function fitIv(i) { const cv = fitIv.cv || (fitIv.cv = document.createElement('canvas').getContext('2d')), cs = getComputedStyle(i); cv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; i.style.width = Math.ceil(cv.measureText(String(i.value || i.placeholder || '0')).width) + 2 + 'px'; }
+function fitAll() { document.querySelectorAll('#bodyCard .iv input').forEach(fitIv); }
+document.querySelectorAll('#bodyCard .iv input').forEach(i => i.addEventListener('input', () => fitIv(i)));
 
 // ===== Gesten =====
 // 1) Fenster nach unten ziehen zum Schließen (wenn der Inhalt oben ist)
