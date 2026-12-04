@@ -438,7 +438,80 @@ const SPORTS = [['Spazieren gehen', 3], ['Gassi gehen', 3], ['Gehen, zügig', 4.
   ['Fußball', 7], ['Basketball', 6.5], ['Handball', 8], ['Volleyball', 4], ['Beachvolleyball', 8], ['Tennis', 7.3], ['Badminton', 5.5], ['Tischtennis', 4], ['Squash', 7.3], ['Padel', 6], ['Golf', 4.8],
   ['Klettern', 8], ['Bouldern', 5.8], ['Skifahren', 5.3], ['Skilanglauf', 9], ['Snowboarden', 5.3], ['Eislaufen', 7], ['Inlineskaten', 7.5], ['Reiten', 5.5], ['Kajak fahren', 5], ['Stand-up-Paddling', 6],
   ['Gartenarbeit', 3.8], ['Rasen mähen', 5.5], ['Putzen', 3.3], ['Einkaufen', 2.3], ['Mit Kindern spielen', 3.5], ['Umzug, Kisten tragen', 6], ['Holz hacken', 6.3], ['Schnee schippen', 5.3], ['Auto waschen', 3.5]];
-const sportKcal = (name, min) => { const s = SPORTS.find(x => x[0].toLowerCase() === String(name).trim().toLowerCase()); return s && min > 0 ? r0(s[1] * (+P.weight || 75) * min / 60) : null; };
+// Sportart erkennen: genauer Name, gängige Begriffe (Joggen, Gym, Rad …) oder Teilwort („Fußball spielen“)
+const sNorm = t => String(t || '').toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const SPORT_SYN = {
+  'Joggen, locker': ['joggen', 'jogging', 'laufen', 'lauf', 'rennen', 'running', 'run', 'dauerlauf', 'waldlauf', 'lauftraining', 'traben'],
+  'Laufen, 12 km/h': ['sprint', 'sprinten', 'tempolauf', 'intervalllauf', 'schnell laufen'],
+  'Spazieren gehen': ['spazieren', 'spaziergang', 'gehen', 'walking', 'walk', 'flanieren', 'bummeln'],
+  'Gassi gehen': ['gassi', 'hund', 'hunderunde', 'hundespaziergang'],
+  'Gehen, zügig': ['zugig gehen', 'schnell gehen', 'power walking', 'powerwalking'],
+  'Nordic Walking': ['nordic', 'stockwalking'],
+  'Wandern': ['wanderung', 'hiking', 'trekking', 'wandertour'],
+  'Bergwandern': ['bergtour', 'bergsteigen', 'berg'],
+  'Radfahren, gemütlich': ['rad', 'radfahren', 'fahrrad', 'fahrradfahren', 'radeln', 'radtour', 'biken', 'bike', 'cycling', 'velo'],
+  'Radfahren, zügig': ['rennrad', 'roadbike', 'radtraining', 'zugig radfahren'],
+  'E-Bike fahren': ['ebike', 'e bike', 'pedelec'],
+  'Mountainbike': ['mtb', 'mountainbiken', 'downhill', 'enduro'],
+  'Ergometer': ['heimtrainer', 'fahrradergometer', 'hometrainer'],
+  'Spinning': ['indoor cycling', 'indoorcycling', 'spinningkurs', 'peloton'],
+  'Schwimmen, gemütlich': ['schwimmen', 'swimming', 'brustschwimmen', 'baden', 'schwimmbad', 'freibad'],
+  'Schwimmen, zügig': ['kraulen', 'kraul', 'bahnen schwimmen', 'schwimmtraining'],
+  'Aquafitness': ['aqua', 'aquagymnastik', 'wassergymnastik', 'aquajogging', 'aquazumba'],
+  'Krafttraining, moderat': ['kraft', 'krafttraining', 'kraftsport', 'fitness', 'fitnessstudio', 'gym', 'gewichte', 'hanteln', 'pumpen', 'muckibude', 'workout', 'training', 'bodybuilding', 'gerate', 'geratetraining', 'studio'],
+  'Krafttraining, intensiv': ['powerlifting', 'kreuzheben', 'gewichtheben', 'schwer heben'],
+  'Zirkeltraining': ['zirkel', 'circuit', 'kurs', 'bootcamp'],
+  'HIIT': ['intervall', 'intervalltraining', 'tabata', 'hiit'],
+  'Calisthenics': ['eigengewicht', 'liegestutze', 'klimmzuge', 'bodyweight'],
+  'Yoga': ['yogakurs', 'vinyasa', 'hatha'],
+  'Dehnen': ['stretching', 'mobility', 'mobilisation', 'dehnubungen'],
+  'Tanzen': ['tanz', 'dance', 'salsa', 'disco', 'feiern', 'party', 'ballett', 'hip hop', 'tanzkurs'],
+  'Rudergerät': ['rudern', 'rowing', 'ruderergometer', 'ruderboot'],
+  'Crosstrainer': ['ellipsentrainer', 'elliptical', 'crosser'],
+  'Treppensteigen': ['treppe', 'treppen', 'stairs'],
+  'Seilspringen': ['springseil', 'seil springen', 'rope skipping', 'seilchen'],
+  'Boxen am Sandsack': ['boxen', 'sandsack', 'boxtraining'],
+  'Kampfsport': ['karate', 'judo', 'mma', 'kickboxen', 'taekwondo', 'jiu jitsu', 'bjj', 'muay thai', 'krav maga', 'aikido', 'ringen'],
+  'Fußball': ['fussball', 'soccer', 'kicken', 'bolzen'],
+  'Basketball': ['basket', 'korbball'],
+  'Tischtennis': ['ping pong', 'pingpong'],
+  'Badminton': ['federball'],
+  'Klettern': ['climbing', 'kletterhalle', 'klettersteig'],
+  'Bouldern': ['boulder', 'bouldering', 'boulderhalle'],
+  'Skifahren': ['ski', 'ski alpin', 'skiing'],
+  'Skilanglauf': ['langlauf', 'langlaufen'],
+  'Snowboarden': ['snowboard'],
+  'Eislaufen': ['schlittschuh', 'schlittschuhlaufen', 'eishockey'],
+  'Inlineskaten': ['inliner', 'skaten', 'rollschuh', 'skateboard', 'rollerblades'],
+  'Reiten': ['pferd', 'ausreiten'],
+  'Kajak fahren': ['kajak', 'kanu', 'paddeln', 'kanufahren'],
+  'Stand-up-Paddling': ['sup', 'stand up paddling', 'standup'],
+  'Gartenarbeit': ['garten', 'unkraut', 'umgraben'],
+  'Rasen mähen': ['rasen', 'mahen', 'rasenmahen'],
+  'Putzen': ['hausarbeit', 'haushalt', 'staubsaugen', 'saubermachen', 'aufraumen', 'wischen'],
+  'Einkaufen': ['shopping', 'einkauf'],
+  'Mit Kindern spielen': ['kinder', 'spielplatz', 'toben'],
+  'Umzug, Kisten tragen': ['umzug', 'kisten', 'mobel tragen'],
+  'Holz hacken': ['holz'],
+  'Schnee schippen': ['schnee', 'schneeschippen', 'schnee raumen'],
+};
+const SPORT_IDX = (() => { const m = []; for (const s of SPORTS) m.push([sNorm(s[0]), s]); for (const [n, ks] of Object.entries(SPORT_SYN)) { const s = SPORTS.find(x => x[0] === n); if (s) for (const k of ks) m.push([sNorm(k), s]); } return m; })();
+function findSport(name) {
+  const n = sNorm(name); if (n.length < 2) return null;
+  const joined = n.replace(/ /g, ''), words = n.split(' ');
+  const exact = SPORT_IDX.find(([k]) => k === n || k.replace(/ /g, '') === joined); if (exact) return exact[1];
+  // Laufen mit Tempo: „laufen 12 km/h“
+  const kmh = /(\d+(?:[.,]\d+)?)\s*km/.exec(String(name)); if (kmh && /lauf|jogg|renn|run/.test(n)) { const v = parseFloat(kmh[1].replace(',', '.')); return SPORTS.find(x => x[0] === (v >= 11 ? 'Laufen, 12 km/h' : v >= 9 ? 'Laufen, 10 km/h' : 'Joggen, locker')); }
+  let best = null, bl = 0;
+  for (const [k, s] of SPORT_IDX) {
+    const kj = k.replace(/ /g, '');
+    const hit = k.length <= 3 ? words.includes(k) : (joined.includes(kj) || words.some(w => w.length >= 4 && kj.startsWith(w) && w.length >= kj.length - 3));
+    const sc = kj.length + (joined.startsWith(kj) ? 100 : 0);
+    if (hit && sc > bl) { best = s; bl = sc; }
+  }
+  return best;
+}
+const sportKcal = (name, min) => { const s = findSport(name); return s && min > 0 ? r0(s[1] * (+P.weight || 75) * min / 60) : null; };
 
 // ---------- Portionsgrößen ----------
 const GENERIC = [['Esslöffel', 15], ['Teelöffel', 5], ['Handvoll', 30], ['Tasse', 200], ['Glas', 250], ['Schüssel', 300], ['Teller', 350], ['Prise', 0.5]];
@@ -935,7 +1008,7 @@ document.addEventListener('click', e => {
   else if (ds.pick) { const [l, i] = ds.pick.split(':'); const f = lists[l] && lists[l][+i]; if (f) { if (f.k === null) pickOffByEan(f); else pick(f); } }
   else if (b.id === 'aAdd') addPicked();
   else if (b.id === 'scanBtn') startCam();
-  else if (b.id === 'sportAdd') { $('#sForm').reset(); sKcalManual = false; $('#sportSheet').hidden = false; setTimeout(() => $('#sName').focus({ preventScroll: true }), 250); }
+  else if (b.id === 'sportAdd') { $('#sForm').reset(); sKcalManual = false; $('#sHint').textContent = ''; $('#sportSheet').hidden = false; setTimeout(() => $('#sName').focus({ preventScroll: true }), 250); }
   else if (b.id === 'spClose') $('#sportSheet').hidden = true;
   else if (ds.mo) { const k = ds.mo + cur; openMeals.has(k) ? openMeals.delete(k) : openMeals.add(k); renderDiary(); }
   else if (b.id === 'fab') openSheet(defaultMeal());
@@ -964,7 +1037,8 @@ document.addEventListener('input', e => { const id = e.target.id;
   if (id === 'q') { offResults = []; renderRes(); clearTimeout(blsT); const q = e.target.value.trim();
     if (q.length < 2) blsResults = []; else blsT = setTimeout(async () => { try { const r = await api('GET', '/api/bls/search?q=' + encodeURIComponent(q)); if ($('#q').value.trim() === q) { blsResults = r.items || []; renderRes(); } } catch {} }, 220); } if (id === 'aQty') upd();
   if (id === 'sKcal') sKcalManual = !!e.target.value;
-  if ((id === 'sName' || id === 'sMin') && !sKcalManual) { const k = sportKcal($('#sName').value, +$('#sMin').value); $('#sKcal').value = k || ''; }
+  if (id === 'sName' || id === 'sMin') { const f = findSport($('#sName').value); $('#sHint').textContent = f && sNorm(f[0]) !== sNorm($('#sName').value) ? `erkannt: ${f[0]}` : !f && $('#sName').value.trim().length > 2 ? 'unbekannt – kcal selbst eintragen' : '';
+    if (!sKcalManual) { const k = sportKcal($('#sName').value, +$('#sMin').value); $('#sKcal').value = k || ''; } }
 });
 document.addEventListener('change', e => {
   const id = e.target.id;
@@ -994,7 +1068,7 @@ $('#bcImg').addEventListener('change', async e => {
 });
 $('#sForm').addEventListener('submit', e => { e.preventDefault(); const k = +$('#sKcal').value; if (!(k > 0)) return;
   const min = +$('#sMin').value || 0, nm = $('#sName').value.trim().slice(0, 60);
-  getDay(cur).sport.push(min ? { name: nm, min, kcal: k } : { name: nm, kcal: k }); saveDay(cur); e.target.reset(); sKcalManual = false; $('#sportSheet').hidden = true; renderDiary(); toast(`„${nm}“ eingetragen`); });
+  getDay(cur).sport.push(min ? { name: nm, min, kcal: k } : { name: nm, kcal: k }); saveDay(cur); e.target.reset(); sKcalManual = false; $('#sHint').textContent = ''; $('#sportSheet').hidden = true; renderDiary(); toast(`„${nm}“ eingetragen`); });
 $('#mForm').addEventListener('submit', e => { e.preventDefault(); const v = +$('#mVal').value, d = $('#mDate').value, k = $('#mKind').value; if (!(v > 0) || !d) return;
   P.measures = [...(P.measures || []).filter(m => !(m.d === d && m.k === k)), { d, k, v }]; saveP(); $('#mVal').value = ''; renderMeasures(); });
 $('#m-own').addEventListener('submit', e => { e.preventDefault();
