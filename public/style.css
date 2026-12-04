@@ -667,7 +667,7 @@ html:not(.t-diary) body{padding-bottom:calc(var(--tb-b) + 84px)!important}
    Inhaltskarten: 16 px Innenabstand. Listenzeilen: 16 px links/rechts, 10 px oben/unten, mind. 52 px hoch.
    Trennlinien: links und rechts 16 px eingerückt. Hinweise in Karten: 8 px oben, 16 px seitlich, 14 px unten. */
 .card:not(.list){padding:16px!important}
-.card :is(.irow,.srow,ul.list>li,li.stage,#sport>.erow):not(.col){padding:10px 16px!important;min-height:52px;box-sizing:border-box}
+.card :is(.irow,.srow,ul.list>li,li.stage,:where(#sport)>.erow):not(.col){padding:10px 16px!important;min-height:52px;box-sizing:border-box}
 .card .irow.col{padding:10px 16px 14px!important}
 .card .irow.wrow{padding:10px 16px 12px!important}
 .card .mrow{padding-right:16px!important;min-height:60px}
@@ -736,3 +736,10 @@ html.onb-open body{overflow:hidden}
 .onb .btn.wide{margin-top:20px}
 #onbErr:empty{display:none}#onbErr{color:var(--r-t)}
 html.camfallback #scanBtn{display:none}
+/* Hinzufügen-Liste: Zeilen nicht doppelt polstern */
+ul.card.res>li:not(.head){padding:0!important;min-height:0}
+ul.card.res>li.rrow{padding:0 16px 0 0!important}
+ul.card.res>li.head{padding:14px 16px 6px!important;min-height:0}
+/* Fenster nie unter die Statusleiste */
+.panel{max-height:calc(100vh - env(safe-area-inset-top) - 24px)!important}
+.sheet{background:rgba(0,0,0,calc(.45 * var(--dim,1)))!important}
