@@ -610,3 +610,21 @@ details.disc.in>summary .sq+span{flex:1}
 /* Gesten */
 #glasses{touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .sheet{background:rgba(0,0,0,calc(.32 * var(--dim,1)))}
+/* Profil › Körperdaten: aufgeräumt wie die iOS-Einstellungen – Werte als Text, Einheiten in einer Spalte */
+#bodyDisc>.list{margin-left:52px!important;border-top:.5px solid var(--sep)}
+#bodyDisc .irow{min-height:48px;padding:0 16px 0 0!important;gap:8px}
+#bodyDisc .irow::before{left:0!important}
+#bodyDisc .irow:first-child::before{display:none}
+#bodyDisc .irow>span:first-child{font-size:17px}
+#bodyDisc .irow input,#bodyDisc .irow select{background:none!important;border-radius:0;height:44px;padding:0;font-size:17px;color:var(--mut);text-align:right;-moz-appearance:textfield}
+#bodyDisc .irow input::-webkit-inner-spin-button,#bodyDisc .irow input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#bodyDisc .irow input:focus,#bodyDisc .irow select:focus{outline:none;color:var(--acc)}
+#bodyDisc .irow input::placeholder{color:var(--ter)}
+#bodyDisc #pName{flex:1;max-width:none;width:auto;min-width:0}
+#bodyDisc .iv{display:flex;align-items:center;gap:0;flex:1;justify-content:flex-end}
+#bodyDisc .iv input{width:100%;max-width:120px;flex:1}
+#bodyDisc .iv em{flex:none;width:64px;padding-left:6px;font-style:normal;font-size:17px;color:var(--mut);text-align:left}
+#bodyDisc #pSex{flex:1;max-width:none;padding-right:70px;background-position:right 52px center!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'%3E%3Cpath d='M1.5 5.5L5 2l3.5 3.5M1.5 10.5L5 14l3.5-3.5' fill='none' stroke='%238e8e93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-size:9px 14px!important;background-repeat:no-repeat!important;text-align-last:right}
+#bodyDisc .iv input{flex:none;max-width:none;font-variant-numeric:tabular-nums}
+#bodyDisc .iv em{width:auto;padding-left:5px}
+#bodyDisc #pSex{padding-right:18px;background-position:right 0 center!important}

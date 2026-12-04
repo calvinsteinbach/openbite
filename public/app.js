@@ -386,7 +386,7 @@ function renderProf() {
   $('#vAct').textContent = ({ '1.2': 'Kaum aktiv', '1.375': 'Leicht aktiv', '1.55': 'Mäßig aktiv', '1.725': 'Sehr aktiv' })[String(P.act)] || '';
   $('#vMacro').textContent = (MACROS[P.macro] || MACROS.std)[3].split(' (')[0];
   $('#cFav').textContent = (P.favs || []).length || ''; $('#cDish').textContent = (P.dishes || []).length || ''; $('#cOwn').textContent = (P.custom || []).length || '';
-  $('#pName').value = P.name || ''; $('#pSex').value = P.sex; $('#pAge').value = P.age; $('#pH').value = P.height; $('#pW').value = P.weight; $('#pGoal').value = P.goal;
+  $('#pName').value = P.name || ''; $('#pSex').value = P.sex; $('#pAge').value = P.age; $('#pH').value = P.height; $('#pW').value = P.weight; $('#pGoal').value = P.goal; document.querySelectorAll('#bodyDisc .iv input').forEach(i => { i.style.width = Math.max(1, String(i.value || '').length) + 0.6 + 'ch'; });
   $('#pAct').value = String(P.act); $('#pPace').value = String(P.pace); $('#pWater').value = P.water;
   if (!$('#pMacro').options.length) $('#pMacro').innerHTML = Object.entries(MACROS).map(([k, m]) => `<option value="${k}">${m[3]}</option>`).join('');
   $('#pMacro').value = P.macro || 'std'; $('#pSteps').value = P.stepGoal || 8000;
@@ -1083,6 +1083,11 @@ document.addEventListener('focusout', e => {
     if (lockY === null && Math.abs(scrollY - y) > 2) jump(y);
   }, 120);
 }, true);
+
+// Körperdaten: Zahlenfelder so breit wie ihr Inhalt, damit Wert und Einheit bündig rechts stehen
+const fitIv = i => { i.style.width = Math.max(1, String(i.value || i.placeholder || '').length) + 0.6 + 'ch'; };
+document.querySelectorAll('#bodyDisc .iv input').forEach(i => { fitIv(i); i.addEventListener('input', () => fitIv(i)); });
+$('#bodyDisc').addEventListener('toggle', () => document.querySelectorAll('#bodyDisc .iv input').forEach(fitIv));
 
 // ===== Gesten =====
 // 1) Fenster nach unten ziehen zum Schließen (wenn der Inhalt oben ist)
