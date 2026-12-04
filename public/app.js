@@ -1092,6 +1092,13 @@ document.addEventListener('focusout', e => {
   addEventListener('scroll', chk, { passive: true }); addEventListener('resize', chk); chk();
 })();
 
+// Mahlzeit-Zeile: überall antippbar (auch auf kcal und Pfeil), nicht nur auf dem Namen
+document.addEventListener('click', e => {
+  if (e.target.closest('button,a,input,select,label')) return;
+  const r = e.target.closest('.mrow'); if (!r) return;
+  const m = r.querySelector('.mmain'); if (m) m.click();
+});
+
 // ===== Gesten =====
 // 1) Fenster nach unten ziehen zum Schließen (wenn der Inhalt oben ist)
 const sheetClose = id => { if (id === 'sheet') closeSheet(); else $('#' + id).hidden = true; };

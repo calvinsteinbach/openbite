@@ -707,3 +707,4 @@ details.disc.in>.note,.discs details.disc.in>.note{margin:8px 16px 14px!importan
 .rings .alogo circle{stroke:none!important;stroke-width:0!important;stroke-dasharray:none!important}
 .rings .alogo .dk{fill:light-dark(#5856d6,#5e5ce6)!important}
 .rings .alogo .bgf,.rings .alogo .bgf circle,.rings .alogo .bgf rect{fill:var(--card)!important}
+.mrow{cursor:pointer;-webkit-tap-highlight-color:transparent}

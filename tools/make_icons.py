@@ -1,4 +1,5 @@
-"""Erzeugt alle Logo-Dateien aus dem Donut der Startanimation (public/index.html, #splash):
+"""Hinweis: Homescreen-/Launcher-Symbole bleiben bewusst schwarz-weiß (Wunsch Calvin). Dieses Skript erzeugt nur die farbigen Varianten.
+Erzeugt Logo-Dateien aus dem Donut der Startanimation (public/index.html, #splash):
 Indigo-Donut, helle Glasur, Streusel/Loch/Biss in Weiß. Ausgabe: SVG-Vorlagen in dist/icons/,
 die PNGs rendert tools/render_icons.sh (Playwright auf contabo)."""
 import os, re
@@ -19,7 +20,7 @@ out = os.path.join(ROOT, 'dist', 'icons'); os.makedirs(out, exist_ok=True)
 # App-Symbol (iOS/PWA): weiß, quadratisch (iOS rundet selbst)
 open(os.path.join(out, 'full.svg'), 'w').write(svg('-40 -40 592 592', body(), '<rect x="-40" y="-40" width="592" height="592" fill="#fff"/>'))
 # Browser-Tab: weiß, abgerundet
-open(os.path.join(ROOT, 'public', 'icon.svg'), 'w').write(svg('-40 -40 592 592', body(), '<rect x="-40" y="-40" width="592" height="592" rx="130" fill="#fff"/>'))
+open(os.path.join(out, 'tab.svg'), 'w').write(svg('-40 -40 592 592', body(), '<rect x="-40" y="-40" width="592" height="592" rx="130" fill="#fff"/>'))
 # Android-Vordergrund: transparent, Donut im sicheren Bereich (66/108)
 open(os.path.join(out, 'fg.svg'), 'w').write(svg('-68 -68 648 648', body()))
 print('ok')
