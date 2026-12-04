@@ -906,10 +906,10 @@ function validEan(c) {
 }
 const normEan = c => { c = String(c || '').replace(/\D/g, ''); return c.length === 12 ? '0' + c : c; };
 function setOwnEan(c) { $('#oEan').value = c; $('#oEanTxt').hidden = !c; }
-let stream = null, scanTimer = null, detector = null, lastCode = '', busyScan = false;
+let stream = null, scanTimer = null, detector = null, lastCode = '', busyScan = false, scanN = 0;
 const canvas = document.createElement('canvas');
 async function initDetector() {
-  if (detector !== null || !('BarcodeDetector' in window)) return;
+  if (detector !== null || !('BarcodeDetector' in window)) { if (detector === null) detector = false; return; }
   try { const fm = await BarcodeDetector.getSupportedFormats(); if (fm.includes('ean_13')) detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] }); } catch {}
 }
 function zxingDecode(src, sx, sy, sw, sh) {
@@ -954,8 +954,11 @@ async function scanFrame() {
   const v = $('#video'); if (busyScan || !v.videoWidth) return; busyScan = true;
   let code = null;
   try {
-    if (detector) { const r = await detector.detect(v); code = r[0]?.rawValue || null; }
-    else { const W = v.videoWidth, H = v.videoHeight; code = zxingDecode(v, W * .08, H * .28, W * .84, H * .44); }
+    // Eingebauter Erkenner (falls vorhanden), sonst/zusätzlich ZXing. Ohne Google-Dienste (z. B. LineageOS) meldet der
+    // eingebaute Erkenner zwar Unterstützung, findet aber nie etwas – daher ZXing immer als zweiter Versuch.
+    if (detector) { try { const r = await detector.detect(v); code = r[0]?.rawValue || null; } catch { detector = false; } }
+    if (!code) { const W = v.videoWidth, H = v.videoHeight; scanN++;
+      code = scanN % 3 ? zxingDecode(v, W * .08, H * .28, W * .84, H * .44) : zxingDecode(v, 0, 0, W, H); } // jedes 3. Bild: ganzes Bild
   } catch {}
   busyScan = false;
   if (!code || !scanTimer) return;
