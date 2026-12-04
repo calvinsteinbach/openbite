@@ -810,3 +810,6 @@ html.sheet-open #tabs,html.sheet-open #fab{visibility:hidden;pointer-events:none
 .panel{max-height:calc(100% - env(safe-area-inset-top) - 16px)!important}
 #sheet .panel.full{height:calc(100% - env(safe-area-inset-top) - 16px)}
 #sheet .panel.half{height:min(58dvh,calc(100% - env(safe-area-inset-top) - 16px))}
+/* Hinzufügen-Fenster: immer volle Höhe, „halb“ = nach unten verschoben (nur transform, flüssig) */
+#sheet .panel,#sheet .panel.half,#sheet .panel.full{height:calc(100% - env(safe-area-inset-top) - 16px)!important;animation:none;will-change:transform}
+#sheet .panel.half{overflow:hidden}

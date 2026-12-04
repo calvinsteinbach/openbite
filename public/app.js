@@ -808,10 +808,9 @@ function dMove(x) {
 // ---------- Hinzufügen ----------
 const ownFoods = () => P.custom.map(f => Object.assign({ src: 'eigen' }, f));
 function openSheet(m) {
-  setFull($('#sheet .panel'), false); // startet halb hoch
   $('#shMeal').innerHTML = MEALS.map(([k, n]) => `<option value="${k}"${k === m ? ' selected' : ''}>${n}</option>`).join('');
   $('#shMealName').textContent = MEALS.find(x => x[0] === m)[1];
-  $('#sheet').hidden = false; picked = null; offResults = []; $('#amt').innerHTML = ''; $('#q').value = ''; setOwnEan('');
+  $('#sheet').hidden = false; sheetIn(); picked = null; offResults = []; $('#amt').innerHTML = ''; $('#q').value = ''; setOwnEan('');
   mode('search'); renderRes();
 }
 // Fenster weich schließen: Hintergrund blendet aus, Fenster gleitet nach unten (kein Helligkeitssprung)
@@ -1247,45 +1246,79 @@ new MutationObserver(fitSheets).observe(document.body, { subtree: true, attribut
 $('#q').addEventListener('focus', () => { const pn = $('#sheet .panel'); [0, 120, 350].forEach(t => setTimeout(() => { pn.scrollTop = 0; fitSheets(); }, t)); });
 
 // ===== Gesten =====
-// 1) Fenster ziehen: „Hinzufügen“ öffnet halb hoch; nach oben ziehen = ganz auf, nach unten = halb bzw. zu
+// 1) Fenster ziehen
 const sheetClose = id => { if (id === 'sheet') closeSheet(); else hideSheet($('#' + id)); };
-const setFull = (pn, on) => { pn.classList.toggle('half', !on); pn.classList.toggle('full', on); };
-for (const sh of document.querySelectorAll('.sheet')) {
-  const pn = sh.querySelector('.panel'), det = sh.id === 'sheet'; let y0 = 0, x0 = 0, t0 = 0, dy = 0, drag = false, armed = false, up = false;
+// 1a) „Hinzufügen“: zwei Höhen (halb/ganz), folgt dem Finger, rastet mit Schwung ein (nur transform → flüssig)
+const SH = $('#sheet'), SP = $('#sheet .panel'), SPRING = 'transform .42s cubic-bezier(.22,1,.36,1)';
+let detent = 'half';
+const panH = () => SP.offsetHeight || innerHeight;
+const halfOff = () => Math.max(0, panH() - Math.round((SH.clientHeight || innerHeight) * .58));
+function placeDet(y, anim) {
+  SP.style.transition = anim ? SPRING : 'none'; SP.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`;
+  const ho = halfOff(); SH.style.setProperty('--dim', y <= ho ? 1 : Math.max(0, 1 - (y - ho) / Math.max(1, panH() - ho)));
+}
+function setFull(pn, on) { detent = on ? 'full' : 'half'; SP.classList.toggle('full', on); SP.classList.toggle('half', !on); if (!SH.hidden && !SH.classList.contains('closing')) placeDet(on ? 0 : halfOff(), true); }
+function sheetIn() { detent = 'half'; SP.classList.add('half'); SP.classList.remove('full'); placeDet(panH(), false); requestAnimationFrame(() => requestAnimationFrame(() => placeDet(halfOff(), true))); }
+{
+  let y0 = 0, x0 = 0, start = 0, cur = 0, mode = null, ok = false, samp = [];
+  SP.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) return;
+    ok = !e.target.closest('input[type=range],textarea,.fchips,.qty');
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; start = cur = detent === 'full' ? 0 : halfOff(); mode = null; samp = [[performance.now(), y0]];
+  }, { passive: true });
+  SP.addEventListener('touchmove', e => {
+    if (!ok) return;
+    const y = e.touches[0].clientY, d = y - y0, dx = Math.abs(e.touches[0].clientX - x0);
+    if (!mode) {
+      if (Math.abs(d) < 6 && dx < 6) return;
+      if (dx > Math.abs(d)) { mode = 'none'; return; }
+      mode = detent === 'full' && (d < 0 || SP.scrollTop > 0) ? 'scroll' : 'drag';
+      if (mode === 'drag' && document.activeElement && document.activeElement.blur && d > 0) document.activeElement.blur();
+    }
+    if (mode !== 'drag') return;
+    e.preventDefault();
+    cur = start + d; if (cur < 0) cur = cur * .25; // oben etwas nachgeben
+    placeDet(cur, false); samp.push([performance.now(), y]); if (samp.length > 6) samp.shift();
+  }, { passive: false });
+  const end = () => {
+    if (mode !== 'drag') { mode = null; return; } mode = null;
+    const a = samp[0], z = samp[samp.length - 1], v = (z[1] - a[1]) / Math.max(16, z[0] - a[0]); // px/ms
+    const ho = halfOff(), H = panH(), order = ['full', 'half', 'close'], i = detent === 'full' ? 0 : 1;
+    let t;
+    if (v < -.25 || cur < start - 50) t = order[Math.max(0, i - 1)];        // Wisch nach oben: eine Stufe höher
+    else if (v > .25 || cur > start + 50) t = order[Math.min(2, i + 1)];    // Wisch nach unten: eine Stufe tiefer
+    else t = [[0, 'full'], [ho, 'half'], [H, 'close']].reduce((m, x) => Math.abs(x[0] - cur) < Math.abs(m[0] - cur) ? x : m)[1];
+    if (t === 'close') closeSheet(); else setFull(SP, t === 'full');
+  };
+  SP.addEventListener('touchend', end); SP.addEventListener('touchcancel', end);
+  // Tippen ins Suchfeld / Formular braucht Platz für die Tastatur → ganz auf
+  SP.addEventListener('focusin', e => { if (e.target.matches('input:not([type=file]),textarea,select:not(#shMeal)')) setFull(SP, true); });
+  // Griff antippen wechselt halb/ganz
+  SP.addEventListener('click', e => { const r = SP.getBoundingClientRect(); if (e.clientY - r.top < 22 && !e.target.closest('button')) setFull(SP, detent === 'half'); });
+  addEventListener('resize', () => { if (!SH.hidden) placeDet(detent === 'full' ? 0 : halfOff(), false); });
+}
+// 1b) Andere Fenster: nach unten ziehen zum Schließen
+for (const sh of document.querySelectorAll('.sheet:not(#sheet)')) {
+  const pn = sh.querySelector('.panel'); let y0 = 0, x0 = 0, t0 = 0, dy = 0, drag = false, armed = false;
   pn.addEventListener('touchstart', e => {
     if (e.touches.length !== 1) return;
-    const tg = e.target;
-    armed = !tg.closest('input[type=range],textarea,.fchips,.qty') && (pn.scrollTop <= 0 || (det && pn.classList.contains('half')));
-    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = Date.now(); dy = 0; drag = false; up = false;
+    armed = pn.scrollTop <= 0 && !e.target.closest('input[type=range],textarea,.fchips,.qty');
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = Date.now(); dy = 0; drag = false;
   }, { passive: true });
   pn.addEventListener('touchmove', e => {
     if (!armed) return;
     const d = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0);
-    if (!drag) {
-      if (det && pn.classList.contains('half') && d < -8 && -d > dx * 1.2) { e.preventDefault(); armed = false; setFull(pn, true); return; } // halb → ganz
-      if (d > 8 && d > dx * 1.2 && pn.scrollTop <= 0) { drag = true; pn.style.transition = 'none'; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
-      else if (d < -4 || dx > 12) { armed = false; return; } else return;
-    }
+    if (!drag) { if (d > 8 && d > dx * 1.2 && pn.scrollTop <= 0) { drag = true; pn.style.transition = 'none'; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } else if (d < -4 || dx > 12) { armed = false; return; } else return; }
     e.preventDefault(); dy = Math.max(0, d - 8);
-    pn.style.transform = `translateY(${dy}px)`; sh.style.setProperty('--dim', Math.max(0, 1 - dy / 500));
+    pn.style.transform = `translate3d(0,${dy}px,0)`; sh.style.setProperty('--dim', Math.max(0, 1 - dy / 500));
   }, { passive: false });
   const end = () => {
     if (!drag) return; drag = false; armed = false;
-    const v = dy / Math.max(1, Date.now() - t0), go = dy > 120 || (dy > 40 && v > .5);
-    pn.style.transition = 'transform .25s cubic-bezier(.2,.8,.2,1)';
-    if (go && det && pn.classList.contains('full')) { pn.style.transform = ''; sh.style.removeProperty('--dim'); setFull(pn, false); setTimeout(() => { pn.style.transition = ''; }, 260); } // ganz → halb
-    else if (go) {
-      pn.style.transform = 'translateY(105%)';
-      sheetClose(sh.id);
-    } else { pn.style.transform = ''; sh.style.removeProperty('--dim'); setTimeout(() => { pn.style.transition = ''; }, 260); }
+    const v = dy / Math.max(1, Date.now() - t0);
+    if (dy > 120 || (dy > 40 && v > .5)) sheetClose(sh.id);
+    else { pn.style.transition = SPRING; pn.style.transform = ''; sh.style.removeProperty('--dim'); setTimeout(() => { pn.style.transition = ''; }, 420); }
   };
   pn.addEventListener('touchend', end); pn.addEventListener('touchcancel', end);
-  if (det) {
-    // Tippen ins Suchfeld / Formular braucht Platz für die Tastatur → ganz auf
-    pn.addEventListener('focusin', e => { if (e.target.matches('input:not([type=file]),textarea,select:not(#shMeal)')) setFull(pn, true); });
-    // Griff antippen wechselt halb/ganz
-    pn.addEventListener('click', e => { const r = pn.getBoundingClientRect(); if (e.clientY - r.top < 22 && !e.target.closest('button')) setFull(pn, pn.classList.contains('half')); });
-  }
 }
 // 2) Über die Wassertropfen wischen, um die Menge zu wählen
 (() => {
