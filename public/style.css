@@ -743,3 +743,5 @@ ul.card.res>li.head{padding:14px 16px 6px!important;min-height:0}
 /* Fenster nie unter die Statusleiste */
 .panel{max-height:calc(100vh - env(safe-area-inset-top) - 24px)!important}
 .sheet{background:rgba(0,0,0,calc(.45 * var(--dim,1)))!important}
+.toast .undo{color:light-dark(#a5a4ff,#3634a3)!important}
+.strip::before{background:color-mix(in srgb,var(--bg) 93%,transparent)!important}
