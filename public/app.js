@@ -808,6 +808,7 @@ function dMove(x) {
 // ---------- Hinzufügen ----------
 const ownFoods = () => P.custom.map(f => Object.assign({ src: 'eigen' }, f));
 function openSheet(m) {
+  setFull($('#sheet .panel'), false); // startet halb hoch
   $('#shMeal').innerHTML = MEALS.map(([k, n]) => `<option value="${k}"${k === m ? ' selected' : ''}>${n}</option>`).join('');
   $('#shMealName').textContent = MEALS.find(x => x[0] === m)[1];
   $('#sheet').hidden = false; picked = null; offResults = []; $('#amt').innerHTML = ''; $('#q').value = ''; setOwnEan('');
@@ -815,6 +816,7 @@ function openSheet(m) {
 }
 function closeSheet() { stopCam(); $('#sheet').hidden = true; }
 function mode(m) {
+  if (m !== 'search' && typeof setFull === 'function') setFull($('#sheet .panel'), true);
   document.querySelectorAll('#shSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === (m === 'scan' ? 'search' : m))); // Scannen gehört zu „Suchen“
   for (const x of ['search', 'scan', 'own', 'quick']) $('#m-' + x).hidden = x !== m;
   if (m === 'scan') startCam(); else stopCam();
@@ -866,6 +868,7 @@ async function pickOffByEan(f) {
   } catch { $('#amt').innerHTML = '<p class="hint">Open Food Facts nicht erreichbar.</p>'; }
 }
 function pick(f) {
+  setFull($('#sheet .panel'), true); // Mengenauswahl braucht Platz
   picked = f = Object.assign({}, f, f.code && BLSV[f.code] ? BLSV[f.code] : {}); delete picked.po; mode('search');
   const po = portionsOf(f), fav = (P.favs || []).some(x => x.n === f.n);
   picked.po = po.list;
@@ -1223,33 +1226,45 @@ function applyAccent(a) {
 $('#swatches').addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (!b) return; P.accent = b.dataset.acc; saveP(); applyAccent(P.accent); });
 
 // ===== Gesten =====
-// 1) Fenster nach unten ziehen zum Schließen (wenn der Inhalt oben ist)
+// 1) Fenster ziehen: „Hinzufügen“ öffnet halb hoch; nach oben ziehen = ganz auf, nach unten = halb bzw. zu
 const sheetClose = id => { if (id === 'sheet') closeSheet(); else $('#' + id).hidden = true; };
+const setFull = (pn, on) => { pn.classList.toggle('half', !on); pn.classList.toggle('full', on); };
 for (const sh of document.querySelectorAll('.sheet')) {
-  const pn = sh.querySelector('.panel'); let y0 = 0, x0 = 0, t0 = 0, dy = 0, drag = false, armed = false;
+  const pn = sh.querySelector('.panel'), det = sh.id === 'sheet'; let y0 = 0, x0 = 0, t0 = 0, dy = 0, drag = false, armed = false, up = false;
   pn.addEventListener('touchstart', e => {
     if (e.touches.length !== 1) return;
     const tg = e.target;
-    armed = pn.scrollTop <= 0 && !tg.closest('input[type=range],textarea,.fchips,.qty');
-    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = Date.now(); dy = 0; drag = false;
+    armed = !tg.closest('input[type=range],textarea,.fchips,.qty') && (pn.scrollTop <= 0 || (det && pn.classList.contains('half')));
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = Date.now(); dy = 0; drag = false; up = false;
   }, { passive: true });
   pn.addEventListener('touchmove', e => {
     if (!armed) return;
     const d = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0);
-    if (!drag) { if (d > 8 && d > dx * 1.2 && pn.scrollTop <= 0) { drag = true; pn.style.transition = 'none'; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } else if (d < -4 || dx > 12) { armed = false; return; } else return; }
+    if (!drag) {
+      if (det && pn.classList.contains('half') && d < -8 && -d > dx * 1.2) { e.preventDefault(); armed = false; setFull(pn, true); return; } // halb → ganz
+      if (d > 8 && d > dx * 1.2 && pn.scrollTop <= 0) { drag = true; pn.style.transition = 'none'; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+      else if (d < -4 || dx > 12) { armed = false; return; } else return;
+    }
     e.preventDefault(); dy = Math.max(0, d - 8);
     pn.style.transform = `translateY(${dy}px)`; sh.style.setProperty('--dim', Math.max(0, 1 - dy / 500));
   }, { passive: false });
   const end = () => {
     if (!drag) return; drag = false; armed = false;
-    const v = dy / Math.max(1, Date.now() - t0);
+    const v = dy / Math.max(1, Date.now() - t0), go = dy > 120 || (dy > 40 && v > .5);
     pn.style.transition = 'transform .25s cubic-bezier(.2,.8,.2,1)';
-    if (dy > 120 || (dy > 40 && v > .5)) {
+    if (go && det && pn.classList.contains('full')) { pn.style.transform = ''; sh.style.removeProperty('--dim'); setFull(pn, false); setTimeout(() => { pn.style.transition = ''; }, 260); } // ganz → halb
+    else if (go) {
       pn.style.transform = 'translateY(105%)';
       setTimeout(() => { sheetClose(sh.id); pn.style.transition = ''; pn.style.transform = ''; sh.style.removeProperty('--dim'); }, 230);
     } else { pn.style.transform = ''; sh.style.removeProperty('--dim'); setTimeout(() => { pn.style.transition = ''; }, 260); }
   };
   pn.addEventListener('touchend', end); pn.addEventListener('touchcancel', end);
+  if (det) {
+    // Tippen ins Suchfeld / Formular braucht Platz für die Tastatur → ganz auf
+    pn.addEventListener('focusin', e => { if (e.target.matches('input:not([type=file]),textarea,select:not(#shMeal)')) setFull(pn, true); });
+    // Griff antippen wechselt halb/ganz
+    pn.addEventListener('click', e => { const r = pn.getBoundingClientRect(); if (e.clientY - r.top < 22 && !e.target.closest('button')) setFull(pn, pn.classList.contains('half')); });
+  }
 }
 // 2) Über die Wassertropfen wischen, um die Menge zu wählen
 (() => {

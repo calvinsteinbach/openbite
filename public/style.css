@@ -793,3 +793,7 @@ button:focus:not(:focus-visible),.drop:focus{outline:none}
 .panel .card .irow::before,.panel .card li::before{background:light-dark(#e5e5ea,#3a3a3c)}
 .panel .alogo .bgf{fill:var(--pbg)}
 .seg button.on{background:light-dark(#fff,#636366)!important}
+/* Hinzufügen-Fenster: halb hoch, nach oben ziehen = ganz */
+#sheet .panel{transition:height .32s cubic-bezier(.2,.8,.2,1)}
+#sheet .panel.half{height:58vh;height:58dvh}
+#sheet .panel.full{height:calc(100vh - env(safe-area-inset-top) - 16px);height:calc(100dvh - env(safe-area-inset-top) - 16px)}
