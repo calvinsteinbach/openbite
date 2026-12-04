@@ -782,3 +782,14 @@ button:focus:not(:focus-visible),.drop:focus{outline:none}
 /* Kein Tipp-Kasten (Android) */
 *{-webkit-tap-highlight-color:transparent}
 .tab:focus,.tab:focus-visible:not(:hover){outline:none}
+/* Fenster: nie unter die Statusleiste (Safari: 100vh ist größer als der sichtbare Bereich → dvh) */
+.panel{max-height:calc(100vh - env(safe-area-inset-top) - 16px)!important;max-height:calc(100dvh - env(safe-area-inset-top) - 16px)!important}
+/* Kopf des Fensters bleibt beim Scrollen stehen, wie bei iOS */
+.panel .sh-head{position:sticky;top:-8px;z-index:3;background:var(--bg);margin:0 -16px;padding:8px 16px 4px}
+/* Fenster im Dunkelmodus wie iOS: Fläche dunkelgrau, Karten darin etwas heller */
+.panel{--pbg:light-dark(#f2f2f7,#1c1c1e);background:var(--pbg)!important}
+.panel .sh-head{background:var(--pbg)}
+.panel .card,.panel .fchip{background:light-dark(#fff,#2c2c2e)}
+.panel .card .irow::before,.panel .card li::before{background:light-dark(#e5e5ea,#3a3a3c)}
+.panel .alogo .bgf{fill:var(--pbg)}
+.seg button.on{background:light-dark(#fff,#636366)!important}
