@@ -1085,6 +1085,13 @@ document.addEventListener('focusout', e => {
 }, true);
 
 
+// Tagesleiste: merken, ob sie oben angeheftet ist (dann bekommt sie ihren Hintergrund)
+(() => {
+  const st = $('.strip'); let on = null;
+  const chk = () => { const t = parseFloat(getComputedStyle(st).top) || 0, s = st.getBoundingClientRect().top <= t + .5 && scrollY > 4; if (s !== on) { on = s; st.classList.toggle('stk', s); } };
+  addEventListener('scroll', chk, { passive: true }); addEventListener('resize', chk); chk();
+})();
+
 // ===== Gesten =====
 // 1) Fenster nach unten ziehen zum Schließen (wenn der Inhalt oben ist)
 const sheetClose = id => { if (id === 'sheet') closeSheet(); else $('#' + id).hidden = true; };

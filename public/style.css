@@ -639,3 +639,14 @@ details.disc.in>summary .sq+span{flex:1}
 /* Eingabefelder mit Text (Name, Sportart): Text in normaler Farbe sobald ausgefüllt */
 .card .irow input:not([type=number]):not(:placeholder-shown){color:var(--ink)}
 input[list]::-webkit-calendar-picker-indicator,input[list]::-webkit-list-button{display:none!important;opacity:0}
+/* Tagesleiste: Hintergrund nur wenn angeheftet, reicht bis zur Bildschirmkante oben (keine Kante unter der Statusleiste) */
+.strip::before{top:calc(-8px - env(safe-area-inset-top))!important;bottom:-18px!important;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent)!important;mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent)!important;opacity:0!important;transition:opacity .18s ease}
+.strip.stk::before{opacity:1!important}
+/* Tab-Leiste: näher an den unteren Rand, passt sich der Bildschirmgröße an */
+:root{--tb-b:max(10px,calc(env(safe-area-inset-bottom) - 12px))}
+.tabs{bottom:var(--tb-b)!important;width:min(440px,calc(100% - 24px))!important}
+#fab{bottom:calc(var(--tb-b) + 72px)!important;width:min(440px,calc(100% - 24px))!important}
+.toast{bottom:calc(var(--tb-b) + 72px)!important}
+html.t-diary .toast{bottom:calc(var(--tb-b) + 134px)!important}
+body{padding-bottom:calc(var(--tb-b) + 150px)!important}
+.tabs,#fab{width:min(440px,calc(100% - 32px))!important}
