@@ -1,6 +1,6 @@
 # OpenBite
 
-**track calories. not subscriptions** – Kalorientagebuch ohne Werbung, ohne Abo, ohne Konto.
+**track calories. not subscriptions.** Kalorientracker ohne Werbung, ohne Abo, ohne Konto.
 Von Calvin Steinbach.
 
 ## Für iPhone (und jeden Browser)
