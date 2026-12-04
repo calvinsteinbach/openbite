@@ -769,8 +769,7 @@ html[data-accent=ozean]{--a:#1a6fe0;--ad:#3b8cff;--at:#0b4fa8;--atd:#a0c8ff;--al
 .swatch::after{content:'';position:absolute;inset:-6px}
 .swatch.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--sw)}
 .srow.accrow{cursor:default}
-/* ===== Dunkelmodus wie die iOS-Einstellungen: Schwarz mit Grau ===== */
-:root{--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--card2:light-dark(#fff,#2c2c2e);--sep:light-dark(#e5e5ea,#38383a);--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24))}
+/* (zurückgenommen: schwarzer Hintergrund – Calvin mag das Grau lieber) */
 /* Kein Tipp-Rahmen beim Antippen */
 button,a,label,summary,[role=button]{-webkit-tap-highlight-color:transparent}
 button:focus:not(:focus-visible),.drop:focus{outline:none}
