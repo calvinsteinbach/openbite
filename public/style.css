@@ -628,3 +628,10 @@ details.disc.in>summary .sq+span{flex:1}
 #bodyDisc .iv input{flex:none;max-width:none;font-variant-numeric:tabular-nums}
 #bodyDisc .iv em{width:auto;padding-left:5px}
 #bodyDisc #pSex{padding-right:18px;background-position:right 0 center!important}
+/* Körperdaten linksbündig: feste Spalte für die Werte */
+#bodyDisc .irow{justify-content:flex-start;gap:0}
+#bodyDisc .irow>span:first-child{flex:0 0 132px}
+#bodyDisc .iv{flex:1;justify-content:flex-start}
+#bodyDisc .irow input,#bodyDisc .irow select{text-align:left;text-align-last:left}
+#bodyDisc #pSex{flex:none;width:auto;padding-right:20px}
+#bodyDisc .iv em{padding-left:4px}
