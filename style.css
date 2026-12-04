@@ -847,3 +847,7 @@ html.sheet-open #tabs,html.sheet-open #fab{visibility:hidden;pointer-events:none
 .onbfoot .btn{margin:0}
 .onberr{margin:0 4px 10px;font-size:13px;line-height:18px;color:var(--r-t)}.onberr:empty{display:none}
 @media(prefers-reduced-motion:reduce){.onbs{transition:none}}
+/* Rechteckiger Look konsequent: einzeilige Karten nicht als Kapsel, Einrichtung ohne runde Elemente */
+.card.list:not(:has(> :nth-child(2))){border-radius:16px}
+.onbback{border-radius:12px!important}
+.onbprog,.onbprog i{border-radius:2px!important}
