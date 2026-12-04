@@ -10,3 +10,4 @@ android/app/src/main/assets/
 __pycache__/
 
 dist/*.html
+dist/pwa/

@@ -108,7 +108,7 @@
   let BLS = null, BLSIDX = null;
   async function loadBls() {
     if (BLS) return;
-    const d = await fetch('/bls.json').then(r => r.json());
+    const d = await fetch('./bls.json').then(r => r.json());
     BLS = d.rows.map(r => ({ r, lc: r[1].toLowerCase(), ns: r[1].toLowerCase().replace(/[\s-]/g, '') }));
     BLSIDX = new Map(BLS.map(x => [x.r[0], x.r]));
   }
@@ -173,7 +173,13 @@
     e.preventDefault(); e.stopPropagation();
     if (a.id === 'exportLink') {
       const name = `openbite-sicherung-${new Date().toLocaleDateString('sv-SE')}.json`, text = JSON.stringify(exportAll(), null, 1);
-      say(N && N.saveFile ? N.saveFile(name, 'application/json', text) : 'Export nur in der App');
+      if (N && N.saveFile) say(N.saveFile(name, 'application/json', text));
+      else { // Browser/iPhone: Teilen-Menü („In Dateien sichern“) oder Download
+        const file = new File([text], name, { type: 'application/json' });
+        try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'OpenBite-Sicherung' }); return; } } catch (err) { if (err && err.name === 'AbortError') return; }
+        const a2 = document.createElement('a'); a2.href = URL.createObjectURL(file); a2.download = name; document.body.appendChild(a2); a2.click(); setTimeout(() => { URL.revokeObjectURL(a2.href); a2.remove(); }, 1000);
+        say('Sicherung gespeichert');
+      }
     } else {
       const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/json,.json,*/*';
       inp.onchange = async () => {
