@@ -50,6 +50,7 @@ def main():
 
     # Skripte, Daten, Bilder
     shutil.copy(os.path.join(PUB, 'app.js'), OUT)
+    shutil.copy(os.path.join(PUB, 'accent.js'), OUT)
     shutil.copy(os.path.join(WEB, 'local.js'), OUT)
     shutil.copy(os.path.join(WEB, 'vendor', 'zxing.min.js'), os.path.join(OUT, 'vendor'))
     shutil.copy(os.path.join(ROOT, 'bls', 'bls.json'), OUT)

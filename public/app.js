@@ -1120,6 +1120,7 @@ async function boot() {
     if (Object.keys(pr).length) { P = Object.assign({}, DEF, pr); lsSet('profile', P); } else if (lsGet('profile')) saveP();
     await ensureDay(cur); setSync('Gespeichert');
   } catch (e) { if (e.message === 'login') return; setSync('Offline'); }
+  applyAccent(P.accent || (() => { try { return localStorage.getItem('teller:accent'); } catch { return null; } })() || 'indigo');
   // Erst rendern, wenn die Startanimation ruhig steht (sonst ruckelt sie), danach Hintergrundarbeit
   if (document.getElementById('splash')) await new Promise(r => setTimeout(r, Math.max(0, 1950 - (performance.now() - T0))));
   $('#loginView').hidden = true; $('#appView').hidden = false; $('#tabs').hidden = false;
@@ -1210,6 +1211,16 @@ $('#onbForm').addEventListener('submit', e => {
   $('#onb').hidden = true; $('#tabs').hidden = false; document.documentElement.classList.remove('onb-open');
   show('diary'); toast(`Dein Tagesziel: ${de(r0(calc().goal))} kcal`);
 });
+
+// ===== Akzentfarbe =====
+const ACCENTS = [['indigo', 'Indigo', '#5856d6'], ['violett', 'Violett', '#9446d8'], ['pink', 'Pink', '#d93a72'], ['salbei', 'Salbei', '#2f8a5d'], ['ozean', 'Ozean', '#1a6fe0']];
+function applyAccent(a) {
+  if (!ACCENTS.some(x => x[0] === a)) a = 'indigo';
+  if (a === 'indigo') delete document.documentElement.dataset.accent; else document.documentElement.dataset.accent = a;
+  try { localStorage.setItem('teller:accent', a); } catch {}
+  $('#swatches').innerHTML = ACCENTS.map(([k, n, c]) => `<button type="button" class="swatch${k === a ? ' on' : ''}" style="--sw:${c}" data-acc="${k}" role="radio" aria-checked="${k === a}" aria-label="${n}"></button>`).join('');
+}
+$('#swatches').addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (!b) return; P.accent = b.dataset.acc; saveP(); applyAccent(P.accent); });
 
 // ===== Gesten =====
 // 1) Fenster nach unten ziehen zum Schließen (wenn der Inhalt oben ist)
