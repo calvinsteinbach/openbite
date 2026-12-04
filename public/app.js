@@ -1225,6 +1225,19 @@ function applyAccent(a) {
 }
 $('#swatches').addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (!b) return; P.accent = b.dataset.acc; saveP(); applyAccent(P.accent); });
 
+// ===== Tastatur (iOS): offenes Fenster an den sichtbaren Bereich über der Tastatur anpassen =====
+const VV = window.visualViewport;
+function fitSheets() {
+  for (const s of document.querySelectorAll('.sheet')) {
+    if (!VV || s.hidden) { s.style.top = s.style.height = s.style.bottom = ''; s.style.removeProperty('--vvh'); continue; }
+    s.style.top = VV.offsetTop + 'px'; s.style.height = VV.height + 'px'; s.style.bottom = 'auto'; s.style.setProperty('--vvh', VV.height + 'px');
+  }
+}
+if (VV) { VV.addEventListener('resize', fitSheets); VV.addEventListener('scroll', fitSheets); }
+new MutationObserver(fitSheets).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+// Suchfeld antippen: Fenster nach oben scrollen, damit Suche und Treffer sichtbar bleiben
+$('#q').addEventListener('focus', () => { const pn = $('#sheet .panel'); [0, 120, 350].forEach(t => setTimeout(() => { pn.scrollTop = 0; fitSheets(); }, t)); });
+
 // ===== Gesten =====
 // 1) Fenster ziehen: „Hinzufügen“ öffnet halb hoch; nach oben ziehen = ganz auf, nach unten = halb bzw. zu
 const sheetClose = id => { if (id === 'sheet') closeSheet(); else $('#' + id).hidden = true; };

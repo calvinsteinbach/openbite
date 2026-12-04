@@ -796,3 +796,7 @@ button:focus:not(:focus-visible),.drop:focus{outline:none}
 #sheet .panel{transition:height .32s cubic-bezier(.2,.8,.2,1)}
 #sheet .panel.half{height:58vh;height:58dvh}
 #sheet .panel.full{height:calc(100vh - env(safe-area-inset-top) - 16px);height:calc(100dvh - env(safe-area-inset-top) - 16px)}
+/* Fenster passt in den sichtbaren Bereich (auch mit Tastatur) */
+.panel{max-height:calc(var(--vvh,100dvh) - env(safe-area-inset-top) - 16px)!important}
+#sheet .panel.full{height:calc(var(--vvh,100dvh) - env(safe-area-inset-top) - 16px)}
+#sheet .panel.half{height:min(58dvh,calc(var(--vvh,100dvh) - env(safe-area-inset-top) - 16px))}
