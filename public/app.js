@@ -1159,6 +1159,7 @@ let lockY = null;
 const jump = y => { const h = document.documentElement, b = h.style.scrollBehavior; h.style.scrollBehavior = 'auto'; scrollTo(0, y); h.style.scrollBehavior = b; };
 function syncLock() {
   const open = [...document.querySelectorAll('.sheet')].some(x => !x.hidden), b = document.body;
+  document.documentElement.classList.toggle('sheet-open', open); // Tab-Leiste und Eintragen-Knopf ausblenden
   if (open && lockY === null) { lockY = scrollY; Object.assign(b.style, { position: 'fixed', top: -lockY + 'px', left: '0', right: '0' }); }
   else if (!open && lockY !== null) { const y = lockY; lockY = null; Object.assign(b.style, { position: '', top: '', left: '', right: '' }); jump(y); }
 }

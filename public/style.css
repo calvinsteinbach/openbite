@@ -800,3 +800,4 @@ button:focus:not(:focus-visible),.drop:focus{outline:none}
 .panel{max-height:calc(var(--vvh,100dvh) - env(safe-area-inset-top) - 16px)!important}
 #sheet .panel.full{height:calc(var(--vvh,100dvh) - env(safe-area-inset-top) - 16px)}
 #sheet .panel.half{height:min(58dvh,calc(var(--vvh,100dvh) - env(safe-area-inset-top) - 16px))}
+html.sheet-open #tabs,html.sheet-open #fab{visibility:hidden;pointer-events:none}
