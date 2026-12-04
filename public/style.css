@@ -708,3 +708,30 @@ details.disc.in>.note,.discs details.disc.in>.note{margin:8px 16px 14px!importan
 .rings .alogo .dk{fill:light-dark(#5856d6,#5e5ce6)!important}
 .rings .alogo .bgf,.rings .alogo .bgf circle,.rings .alogo .bgf rect{fill:var(--card)!important}
 .mrow{cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* Startanimation flüssiger: Logo als Ganzes animieren (GPU), keine Unschärfe-Filter */
+#splash svg{animation:spLogo 1.5s linear .1s both!important;will-change:transform,opacity}
+#splash .dn{animation:none!important}
+#splash b,#splash small{will-change:transform,opacity}
+@keyframes spLogo{
+  0%{opacity:0;transform:scale(.55) rotate(-120deg);animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+  40%{opacity:1;transform:scale(1.05) rotate(4deg);animation-timing-function:ease-in-out}
+  56%{transform:scale(1) rotate(0deg)}
+  60%{transform:scale(1) rotate(0deg);animation-timing-function:ease-out}
+  67%{transform:scale(.93,.96) rotate(-2deg);animation-timing-function:ease-in-out}
+  82%{transform:scale(1.02) rotate(0deg);animation-timing-function:ease-out}
+  100%{opacity:1;transform:none}}
+@keyframes spWord{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:none}}
+@keyframes spTag{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
+#splash.out{transition:opacity .45s ease,transform .45s cubic-bezier(.4,0,.2,1)}
+/* Erster Start */
+.onb{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:calc(28px + env(safe-area-inset-top)) 0 calc(32px + env(safe-area-inset-bottom))}
+.onb[hidden]{display:none}
+html.onb-open body{overflow:hidden}
+.onbh{text-align:center;margin:8px 12px 24px}
+.onbh .alogo{width:76px;height:76px;overflow:visible}
+.onbh .alogo .gz{stroke:var(--bg)}.onbh .alogo .bgf{fill:var(--bg)}
+.onbh h1{font-size:28px;line-height:34px;margin:16px 0 6px}
+.onbh p{margin:0;font-size:15px;line-height:20px;color:var(--mut)}
+.onb .sh.small{margin-top:20px}
+.onb .btn.wide{margin-top:20px}
+#onbErr:empty{display:none}#onbErr{color:var(--r-t)}

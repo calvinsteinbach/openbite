@@ -1,5 +1,13 @@
 'use strict';
 {
+// Schnellere Datumsformatierung: Formatierer zwischenspeichern (gleiches Ergebnis wie toLocale…String)
+{
+  const FC = new Map(), DP = Date.prototype, oD = DP.toLocaleDateString, oT = DP.toLocaleTimeString;
+  const get = (l, o) => { const k = l + '|' + JSON.stringify(o); let f = FC.get(k); if (!f) { f = new Intl.DateTimeFormat(l, o); FC.set(k, f); } return f; };
+  const has = (o, ks) => ks.some(k => o[k] !== undefined);
+  DP.toLocaleDateString = function (l, o) { try { o = Object.assign({}, o); if (!has(o, ['weekday', 'year', 'month', 'day', 'dateStyle', 'timeStyle'])) Object.assign(o, { year: 'numeric', month: 'numeric', day: 'numeric' }); return get(l, o).format(this); } catch { return oD.call(this, l, o); } };
+  DP.toLocaleTimeString = function (l, o) { try { o = Object.assign({}, o); if (!has(o, ['hour', 'minute', 'second', 'dayPeriod', 'fractionalSecondDigits', 'dateStyle', 'timeStyle'])) Object.assign(o, { hour: 'numeric', minute: 'numeric', second: 'numeric' }); return get(l, o).format(this); } catch { return oT.call(this, l, o); } };
+}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const r0 = n => Math.round(+n || 0);
@@ -49,8 +57,10 @@ const blsVals = x => ({ k: x.k, p: x.p, c: x.c, f: x.f, s: x.s, fb: x.fb, sf: x.
 function applyBls(items) { for (const x of items) BLSV[x.code] = blsVals(x); for (const f of FOODS) if (f.code && BLSV[f.code]) Object.assign(f, BLSV[f.code]); }
 const days = {}, loaded = new Set();
 const emptyDay = () => ({ fr: [], mi: [], ab: [], sn: [], water: 0, sport: [] });
-const lsGet = k => { try { const v = localStorage.getItem('teller:' + k); return v ? JSON.parse(v) : null; } catch { return null; } };
-const lsSet = (k, v) => { try { localStorage.setItem('teller:' + k, JSON.stringify(v)); } catch {} };
+// Lokaler Speicher mit Zwischenspeicher (localStorage ist in Safari langsam)
+const LSC = new Map();
+const lsGet = k => { try { let v = LSC.get(k); if (v === undefined) { v = localStorage.getItem('teller:' + k); LSC.set(k, v); } return v ? JSON.parse(v) : null; } catch { return null; } };
+const lsSet = (k, v) => { const j = JSON.stringify(v); LSC.set(k, j); try { localStorage.setItem('teller:' + k, j); } catch {} };
 const setSync = t => { $('#sync').textContent = t === 'Gespeichert' ? '' : t; };
 
 // ---------- Server ----------
@@ -141,7 +151,7 @@ const openMeals = new Set();
 const defaultMeal = () => { const h = new Date().getHours(); return h < 10 ? 'fr' : h < 15 ? 'mi' : h < 17 ? 'sn' : 'ab'; };
 // Tagesleiste: ganze Wochen (Mo–So), durchgehend scrollbar, rastet auf Wochen ein; lädt am Rand weitere Wochen nach
 const monday = k => { const d = new Date(k + 'T12:00:00'); return shift(k, -((d.getDay() + 6) % 7)); };
-let stripFrom = null, stripTo = null;
+let stripFrom = null, stripTo = null, stripHtml = '';
 function stripRange() {
   const t = tk(), lo = monday(cur < t ? cur : t), hi = shift(monday(cur > t ? cur : t), 6);
   if (!stripFrom || lo < stripFrom) stripFrom = shift(lo, -7 * 8);
@@ -150,15 +160,17 @@ function stripRange() {
 function renderStrip() {
   stripRange();
   const t = tk(), g = calc().goal, s = $('#strip'); let h = '';
-  for (let k = stripFrom; k <= stripTo; k = shift(k, 1)) {
-    const dt = new Date(k + 'T12:00:00');
+  const WDS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], WDL = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+  const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+  const p2 = n => (n < 10 ? '0' : '') + n, dt = new Date(stripFrom + 'T12:00:00');
+  for (let k = stripFrom; k <= stripTo; dt.setDate(dt.getDate() + 1), k = `${dt.getFullYear()}-${p2(dt.getMonth() + 1)}-${p2(dt.getDate())}`) {
     const raw = days[k] || lsGet('day-' + k), dd = raw ? Object.assign(emptyDay(), raw) : null, has = hasEntries(dd);
     const tt = has ? totals(dd) : null, over = has && (GAIN() ? k < t : true) && missed(tt.kcal, g + tt.burn);
     const pct = has ? Math.min(1, tt.kcal / Math.max(1, g + tt.burn)) : 0, C = 106.8;
-    h += `<button class="dy${dt.getDay() === 1 ? ' wks' : ''}${k === cur ? ' on' : ''}${k === t ? ' today' : ''}${k > t ? ' fut' : ''}${over ? ' over' : ''}" data-day="${k}" aria-label="${longDate(k)}${has ? `, ${de(r0(tt.kcal))} kcal` : ''}"${k === cur ? ' aria-current="date"' : ''}><small>${dt.toLocaleDateString('de-DE', { weekday: 'short' }).slice(0, 2)}</small><span class="dr"><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="tr" cx="20" cy="20" r="17"/>${pct ? `<circle class="pr" cx="20" cy="20" r="17" stroke-dasharray="${(pct * C).toFixed(1)} ${C}"/>` : ''}</svg><b>${dt.getDate()}</b></span></button>`;
+    h += `<button class="dy${dt.getDay() === 1 ? ' wks' : ''}${k === cur ? ' on' : ''}${k === t ? ' today' : ''}${k > t ? ' fut' : ''}${over ? ' over' : ''}" data-day="${k}" aria-label="${WDL[dt.getDay()]}, ${dt.getDate()}. ${MON[dt.getMonth()]}${has ? `, ${de(r0(tt.kcal))} kcal` : ''}"${k === cur ? ' aria-current="date"' : ''}><small>${WDS[dt.getDay()]}</small><span class="dr"><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="tr" cx="20" cy="20" r="17"/>${pct ? `<circle class="pr" cx="20" cy="20" r="17" stroke-dasharray="${(pct * C).toFixed(1)} ${C}"/>` : ''}</svg><b>${dt.getDate()}</b></span></button>`;
   }
   const keep = s.scrollLeft, first = s.firstElementChild && s.firstElementChild.dataset.day;
-  s.innerHTML = h;
+  if (h !== stripHtml) { stripHtml = h; s.innerHTML = h; } // nur neu aufbauen, wenn sich etwas geändert hat
   if (centered !== cur) { const m = s.querySelector(`[data-day="${monday(cur)}"]`); if (m && s.clientWidth) { s.scrollLeft = m.offsetLeft - s.firstElementChild.offsetLeft; centered = cur; } }
   else if (first) { const f = s.querySelector(`[data-day="${first}"]`); s.scrollLeft = keep + (f ? f.offsetLeft - s.firstElementChild.offsetLeft : 0); }
   stripHead();
@@ -425,9 +437,10 @@ function show(t) {
   const h = document.documentElement; h.classList.remove('t-diary', 't-fast', 't-prog', 't-prof'); h.classList.add('t-' + t);
   if (TITLES[t]) { $('#ttl').textContent = TITLES[t][0]; $('#sub').textContent = subFor(t); $('#dateline').hidden = true; }
   h.classList.toggle('hd', t === 'diary');
+  placeLens(); // Linse sofort losfedern lassen
   if (t === 'diary') { centered = null; renderDiary(); } if (t === 'fast') tickFast(); if (t === 'prog') renderProg(); if (t === 'prof') renderProf();
   scrollTo(0, 0);
-  requestAnimationFrame(() => { glassify(); placeLens(); });
+  if (REFR) requestAnimationFrame(() => { glassify(); placeLens(); });
 }
 
 // ---------- Sportarten (MET-Werte nach dem Compendium of Physical Activities) ----------
@@ -1100,14 +1113,20 @@ setTimeout(hideSplash, 6000);
 function showLogin() { hideSplash(); stopCam(); $('#appView').hidden = true; $('#tabs').hidden = true; $('#sheet').hidden = true; $('#loginView').hidden = false; }
 async function boot() {
   P = Object.assign({}, DEF, lsGet('profile') || {});
+  let fresh = false;
   try {
     const pr = await api('GET', '/api/profile');
+    fresh = !Object.keys(pr).length && !lsGet('profile');
     if (Object.keys(pr).length) { P = Object.assign({}, DEF, pr); lsSet('profile', P); } else if (lsGet('profile')) saveP();
     await ensureDay(cur); setSync('Gespeichert');
   } catch (e) { if (e.message === 'login') return; setSync('Offline'); }
+  // Erst rendern, wenn die Startanimation ruhig steht (sonst ruckelt sie), danach Hintergrundarbeit
+  if (document.getElementById('splash')) await new Promise(r => setTimeout(r, Math.max(0, 1950 - (performance.now() - T0))));
   $('#loginView').hidden = true; $('#appView').hidden = false; $('#tabs').hidden = false;
   $('#mDate').value = tk();
   try { show(tab); } finally { hideSplash(); }
+  if (fresh) showOnb();
+  if (document.getElementById('splash')) await new Promise(r => setTimeout(r, Math.max(0, 3500 - (performance.now() - T0))));
   const t = tk();
   const cached = lsGet('bls-base'); if (cached) applyBls(cached);
   api('GET', '/api/bls/codes?c=' + FOODS.filter(f => f.code).map(f => f.code).join(',')).then(r => { applyBls(r.items || []); lsSet('bls-base', r.items || []); }).catch(() => {});
@@ -1171,6 +1190,25 @@ document.addEventListener('click', e => {
   if (e.target.closest('button,a,input,select,label')) return;
   const r = e.target.closest('.mrow'); if (!r) return;
   const m = r.querySelector('.mmain'); if (m) m.click();
+});
+
+// ===== Erster Start: Angaben abfragen (nur wenn noch kein Profil gespeichert ist) =====
+function showOnb() {
+  $('#onPace').innerHTML = $('#pPace').innerHTML; $('#onAct').innerHTML = $('#pAct').innerHTML;
+  $('#onPace').value = String(P.pace); $('#onAct').value = String(P.act); $('#onSex').value = P.sex || 'm';
+  $('#onb').hidden = false; $('#tabs').hidden = true; document.documentElement.classList.add('onb-open'); $('#onb').scrollTop = 0;
+}
+$('#onbForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const num = id => { const v = String($(id).value).replace(',', '.'); return v === '' ? NaN : +v; };
+  const age = num('#onAge'), hgt = num('#onH'), w = num('#onW'), goal = num('#onGoal');
+  const bad = !(age >= 14 && age <= 99) ? 'Bitte gib dein Alter an (14 bis 99).' : !(hgt >= 120 && hgt <= 230) ? 'Bitte gib deine Größe in cm an.' : !(w >= 30 && w <= 300) ? 'Bitte gib dein Gewicht in kg an.' : !isNaN(goal) && !(goal >= 30 && goal <= 300) ? 'Das Zielgewicht passt nicht (30 bis 300 kg).' : '';
+  $('#onbErr').textContent = bad; if (bad) return;
+  Object.assign(P, { name: $('#onName').value.trim(), sex: $('#onSex').value, age, height: hgt, weight: w, goal: isNaN(goal) ? '' : goal, pace: +$('#onPace').value, act: +$('#onAct').value });
+  if (!(P.weights || []).length) P.weights = [{ d: tk(), kg: w }];
+  saveP();
+  $('#onb').hidden = true; $('#tabs').hidden = false; document.documentElement.classList.remove('onb-open');
+  show('diary'); toast(`Dein Tagesziel: ${de(r0(calc().goal))} kcal`);
 });
 
 // ===== Gesten =====
