@@ -861,8 +861,9 @@ async function searchOnline() {
     if (!offResults.length) $('#res').insertAdjacentHTML('beforeend', '<li class="head">Online nichts gefunden.</li>');
   } catch { renderRes(); $('#res').insertAdjacentHTML('afterbegin', '<li class="head">Open Food Facts nicht erreichbar.</li>'); }
 }
+// Portion von Open Food Facts nur übernehmen, wenn plausibel (≤ 350 g), sonst wäre es oft die ganze Packung
 const offFood = p => ({ n: p.brand && !p.n.toLowerCase().includes(p.brand.toLowerCase()) ? `${p.n} (${p.brand})` : p.n, brand: p.brand, qty: p.qty || '', k: p.k, p: p.p, c: p.c, f: p.f,
-  u: p.sg > 0 && p.sg <= 350 ? 'Portion' : '', ug: p.sg > 0 && p.sg <= 350 ? p.sg : 0, ean: p.ean, src: 'off', // ganze Packung als „Portion“ ignorieren s: p.s ?? null, fb: p.fb ?? null, sf: p.sf ?? null, na: p.na ?? null, ns: p.ns || '', mi: p.mi });
+  u: p.sg > 0 && p.sg <= 350 ? 'Portion' : '', ug: p.sg > 0 && p.sg <= 350 ? p.sg : 0, ean: p.ean, src: 'off', s: p.s ?? null, fb: p.fb ?? null, sf: p.sf ?? null, na: p.na ?? null, ns: p.ns || '', mi: p.mi });
 async function pickOffByEan(f) {
   $('#amt').innerHTML = '<p class="muted">Nährwerte werden geladen…</p>';
   try {
@@ -1205,23 +1206,54 @@ document.addEventListener('click', e => {
   const m = r.querySelector('.mmain'); if (m) m.click();
 });
 
-// ===== Erster Start: Angaben abfragen (nur wenn noch kein Profil gespeichert ist) =====
-function showOnb() {
-  $('#onPace').innerHTML = $('#pPace').innerHTML; $('#onAct').innerHTML = $('#pAct').innerHTML;
-  $('#onPace').value = String(P.pace); $('#onAct').value = String(P.act); $('#onSex').value = P.sex || 'm';
-  $('#onb').hidden = false; $('#tabs').hidden = true; document.documentElement.classList.add('onb-open'); $('#onb').scrollTop = 0;
+// ===== Erster Start: Einrichtung in Schritten (nur wenn noch kein Profil gespeichert ist) =====
+const ONB_N = 7; let onbStep = 0;
+const OCK = '<svg class="ock" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function onbOpts(box, sel, val) {
+  box.innerHTML = [...$(sel).options].map(o => { const m = /^(.*?)\s*\((.*)\)\s*$/.exec(o.textContent), t = m ? m[1] : o.textContent, d = m ? m[2] : '';
+    return `<button type="button" class="opt${String(o.value) === String(val) ? ' on' : ''}" data-v="${o.value}" role="radio" aria-checked="${String(o.value) === String(val)}"><span><b>${esc(t)}</b>${d ? `<small>${esc(d)}</small>` : ''}</span>${OCK}</button>`; }).join('');
 }
-$('#onbForm').addEventListener('submit', e => {
-  e.preventDefault();
-  const num = id => { const v = String($(id).value).replace(',', '.'); return v === '' ? NaN : +v; };
-  const age = num('#onAge'), hgt = num('#onH'), w = num('#onW'), goal = num('#onGoal');
-  const bad = !(age >= 14 && age <= 99) ? 'Bitte gib dein Alter an (14 bis 99).' : !(hgt >= 120 && hgt <= 230) ? 'Bitte gib deine Größe in cm an.' : !(w >= 30 && w <= 300) ? 'Bitte gib dein Gewicht in kg an.' : !isNaN(goal) && !(goal >= 30 && goal <= 300) ? 'Das Zielgewicht passt nicht (30 bis 300 kg).' : '';
-  $('#onbErr').textContent = bad; if (bad) return;
-  Object.assign(P, { name: $('#onName').value.trim(), sex: $('#onSex').value, age, height: hgt, weight: w, goal: isNaN(goal) ? '' : goal, pace: +$('#onPace').value, act: +$('#onAct').value });
-  if (!(P.weights || []).length) P.weights = [{ d: tk(), kg: w }];
-  saveP();
+function showOnb() {
+  onbOpts($('#onPace'), '#pPace', P.pace); onbOpts($('#onAct'), '#pAct', P.act);
+  $('#onb').hidden = false; $('#tabs').hidden = true; document.documentElement.classList.add('onb-open'); onbGo(0, 0);
+}
+const onbNum = id => { const v = String($(id).value).replace(',', '.'); return v === '' ? NaN : +v; };
+function onbCheck(s) {
+  if (s === 2) { const a = onbNum('#onAge'), h = onbNum('#onH'); if (!(a >= 14 && a <= 99)) return ['#onAge', 'Bitte gib dein Alter an (14 bis 99 Jahre).']; if (!(h >= 120 && h <= 230)) return ['#onH', 'Bitte gib deine Größe in cm an (120 bis 230).']; }
+  if (s === 3) { const w = onbNum('#onW'), g = onbNum('#onGoal'); if (!(w >= 30 && w <= 300)) return ['#onW', 'Bitte gib dein Gewicht in kg an.']; if (!isNaN(g) && !(g >= 30 && g <= 300)) return ['#onGoal', 'Das Zielgewicht passt nicht (30 bis 300 kg).'];
+    // Ziel vorschlagen: zunehmen, halten oder abnehmen
+    const pv = isNaN(g) ? null : g > w + 1 ? '-0.25' : Math.abs(g - w) <= 1 ? '0' : null; if (pv && !$('#onPace').dataset.touched) onbOpts($('#onPace'), '#pPace', pv); }
+  return null;
+}
+function onbApply() {
+  const g = onbNum('#onGoal'), on = sel => +$(sel + ' .opt.on').dataset.v;
+  Object.assign(P, { name: $('#onName').value.trim(), sex: $('#onSex .on').dataset.v, age: onbNum('#onAge'), height: onbNum('#onH'), weight: onbNum('#onW'), goal: isNaN(g) ? '' : g, pace: on('#onPace'), act: on('#onAct') });
+}
+function onbGo(s, dir = 1) {
+  onbStep = s; const steps = [...document.querySelectorAll('.onbs')];
+  steps.forEach((el, i) => { el.classList.toggle('cur', i === s); el.classList.toggle('prev', i < s); el.setAttribute('aria-hidden', i !== s); el.inert = i !== s; });
+  $('#onbBar').style.width = (s / (ONB_N - 1) * 100) + '%'; $('#onbBack').style.visibility = s ? 'visible' : 'hidden';
+  $('#onbCount').textContent = s && s < ONB_N - 1 ? `${s} von ${ONB_N - 2}` : '';
+  $('#onbNext').textContent = s === 0 ? 'Los geht’s' : s === ONB_N - 1 ? 'Fertig' : 'Weiter'; $('#onbErr').textContent = '';
+  if (s === ONB_N - 1) { onbApply(); const c = calc(), tg = targets(c.goal);
+    $('#onbKcal').textContent = de(c.goal); $('#onbMac').innerHTML = `<div>Eiweiß<b>${r0(tg.p)} g</b></div><div>Kohlenhydrate<b>${r0(tg.c)} g</b></div><div>Fett<b>${r0(tg.f)} g</b></div>`;
+    $('#onbInfo').textContent = `Grundumsatz ${de(r0(c.bmr))} kcal · Gesamtumsatz ${de(r0(c.tdee))} kcal${c.floored ? ' · Untergrenze für gesundes Abnehmen greift' : ''}.`; }
+  const f = steps[s].querySelector('input'); if (f && dir > 0 && s > 0) setTimeout(() => f.focus({ preventScroll: true }), 320);
+}
+function onbNext() {
+  const bad = onbCheck(onbStep); if (bad) { $('#onbErr').textContent = bad[1]; $(bad[0]).focus({ preventScroll: true }); return; }
+  if (onbStep < ONB_N - 1) return onbGo(onbStep + 1);
+  onbApply(); if (!(P.weights || []).length) P.weights = [{ d: tk(), kg: P.weight }]; saveP();
   $('#onb').hidden = true; $('#tabs').hidden = false; document.documentElement.classList.remove('onb-open');
-  show('diary'); toast(`Dein Tagesziel: ${de(r0(calc().goal))} kcal`);
+  show('diary'); toast(`Los geht’s! Dein Tagesziel: ${de(calc().goal)} kcal`);
+}
+$('#onbNext').addEventListener('click', onbNext);
+$('#onbBack').addEventListener('click', () => { if (onbStep > 0) onbGo(onbStep - 1, -1); });
+$('#onbForm').addEventListener('submit', e => { e.preventDefault(); onbNext(); });
+$('#onbForm').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); const ins = [...document.querySelectorAll('.onbs.cur input')], i = ins.indexOf(e.target); if (i >= 0 && i < ins.length - 1) ins[i + 1].focus(); else onbNext(); } });
+$('#onb').addEventListener('click', e => {
+  const sx = e.target.closest('#onSex button'); if (sx) { document.querySelectorAll('#onSex button').forEach(b => { b.classList.toggle('on', b === sx); b.setAttribute('aria-checked', b === sx); }); return; }
+  const o = e.target.closest('.opt'); if (o) { const box = o.parentElement; box.dataset.touched = 1; box.querySelectorAll('.opt').forEach(b => { b.classList.toggle('on', b === o); b.setAttribute('aria-checked', b === o); }); }
 });
 
 // ===== Akzentfarbe =====
