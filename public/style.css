@@ -593,3 +593,14 @@ details.disc.in>summary .sq+span{flex:1}
 .dy.on small{color:var(--ink)}
 .dy.today.on small{color:var(--acc)}
 .strip{margin-top:4px}
+/* Anzahl je Eintrag: − 2× + */
+.erow.qrow{grid-template-columns:minmax(0,1fr) auto auto!important;padding-right:0!important}
+.qty{display:flex;align-items:center;height:32px;border-radius:16px;background:var(--fill)}
+.qty button{width:34px;height:32px;border:0;background:none;color:var(--acc);display:grid;place-items:center;cursor:pointer;padding:0;position:relative;border-radius:16px}
+.qty button::after{content:'';position:absolute;inset:-6px -2px}
+.qty button[data-del]{color:var(--r-t)}
+.qty svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.qty b{min-width:24px;text-align:center;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.erow.qrow{grid-template-columns:minmax(0,1fr) auto!important;padding-right:12px!important}
+.erow.qrow small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.erow.qrow .ek{color:var(--ink);font-weight:600}

@@ -115,6 +115,17 @@ function dayLabel(k) {
 }
 
 // ---------- Ansichten ----------
+const MSVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>', PSVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>';
+const TSVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10.5 11v5M13.5 11v5"/></svg>';
+// Anzahl eines Eintrags ändern: Werte werden aus der Einzelportion (e.b) neu berechnet
+const QK = ['kcal', 'p', 'c', 'f', 's', 'fb', 'sf', 'na'];
+function setQty(e, n) {
+  const q = e.q || 1; n = Math.max(1, Math.min(99, n));
+  if (!e.b) { e.b = {}; for (const x of QK) if (typeof e[x] === 'number') e.b[x] = e[x] / q; if (e.mi) e.b.mi = Object.fromEntries(Object.entries(e.mi).map(([a, v]) => [a, typeof v === 'number' ? v / q : v])); }
+  for (const x of QK) if (typeof e.b[x] === 'number') e[x] = Math.round(e.b[x] * n * 100) / 100;
+  if (e.b.mi) e.mi = Object.fromEntries(Object.entries(e.b.mi).map(([a, v]) => [a, typeof v === 'number' ? Math.round(v * n * 1000) / 1000 : v]));
+  e.q = n; if (n === 1) { delete e.q; delete e.b; }
+}
 const XSVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
 const PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const DROP = '<svg viewBox="0 0 18 24" aria-hidden="true"><path d="M9 1.8C9 1.8 2.2 9.8 2.2 15.2a6.8 6.8 0 0013.6 0C15.8 9.8 9 1.8 9 1.8z"/></svg>';
@@ -213,9 +224,9 @@ function renderDiary() {
       const yest = (y[k] || []).length ? `<button class="pillbtn sm" data-copy="${k}">Wie gestern</button>` : '';
       return `<div class="mrow empty"><button class="mmain" data-add="${k}"><b>${n}</b><small class="now">Jetzt eintragen</small></button>${yest}</div>`;
     }
-    const list = items.map(e => esc(e.name)).join(', ');
+    const list = items.map(e => ((e.q || 1) > 1 ? e.q + '× ' : '') + esc(e.name)).join(', ');
     return `<div class="mrow${open ? ' open' : ''}"><button class="mmain" data-mo="${k}" aria-expanded="${open}"><b>${n}</b><small>${list}</small></button><span class="kc num">${de(r0(sum))}</span><svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg></div>${open ? `<div class="mbody">${
-      items.map((e, i) => `<div class="erow"><div><b>${esc(e.name)}</b><small>${esc(e.amt || '')}${e.amt ? ' · ' : ''}${r0(e.p)} g E · ${r0(e.c)} g KH · ${r0(e.f)} g F</small></div><span class="num">${de(r0(e.kcal))} kcal</span><button class="x" data-del="${k}:${i}" aria-label="${esc(e.name)} löschen">${XSVG}</button></div>`).join('')
+      items.map((e, i) => { const q = e.q || 1; return `<div class="erow qrow"><div><b>${esc(e.name)}</b><small><span class="ek">${de(r0(e.kcal))} kcal</span>${e.amt ? ' · ' : ''}${q > 1 ? q + ' × ' : ''}${esc(e.amt || '')}</small><small>${r0(e.p)} g E · ${r0(e.c)} g KH · ${r0(e.f)} g F</small></div><div class="qty" role="group" aria-label="Anzahl ${esc(e.name)}">${q > 1 ? `<button data-qm="${k}:${i}" aria-label="Eine Portion weniger">${MSVG}</button>` : `<button data-del="${k}:${i}" aria-label="${esc(e.name)} löschen">${TSVG}</button>`}<b aria-live="polite">${q}×</b><button data-qp="${k}:${i}" aria-label="Eine Portion mehr">${PSVG}</button></div></div>`; }).join('')
       }<div class="mact"><button class="pillbtn sm" data-add="${k}">+ Hinzufügen</button><button class="pillbtn sm grey" data-cp="${k}">Kopieren</button></div></div>` : ''}`;
   }).join('');
   // Kacheln: Wasser, Schritte, Bewegung
@@ -888,6 +899,7 @@ document.addEventListener('click', e => {
   if (ds.tab) { if (dragMoved) { dragMoved = false; return; } if (ds.tab !== tab) show(ds.tab); }
   else if (ds.day) { if (ds.day !== cur) { cur = ds.day; renderDiary(); ensureDay(cur).then(renderDiary); } }
   else if (ds.add) openSheet(ds.add);
+  else if (ds.qp || ds.qm) { const [m, i] = (ds.qp || ds.qm).split(':'), e = getDay(cur)[m][+i]; if (e) { setQty(e, (e.q || 1) + (ds.qp ? 1 : -1)); saveDay(cur); renderDiary(); } }
   else if (ds.del) { const [m, i] = ds.del.split(':'), k = cur, d = getDay(k), e = d[m].splice(+i, 1)[0]; saveDay(k); renderDiary();
     toast(`„${e.name}“ gelöscht`, () => { getDay(k)[m].splice(+i, 0, e); saveDay(k); renderDiary(); }); }
   else if (ds.glass !== undefined) { const d = getDay(cur), v = (+ds.glass + 1) * 250; d.water = d.water === v ? v - 250 : v; saveDay(cur); renderDiary(); }
