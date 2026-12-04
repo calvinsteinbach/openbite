@@ -862,7 +862,7 @@ async function searchOnline() {
   } catch { renderRes(); $('#res').insertAdjacentHTML('afterbegin', '<li class="head">Open Food Facts nicht erreichbar.</li>'); }
 }
 const offFood = p => ({ n: p.brand && !p.n.toLowerCase().includes(p.brand.toLowerCase()) ? `${p.n} (${p.brand})` : p.n, brand: p.brand, qty: p.qty || '', k: p.k, p: p.p, c: p.c, f: p.f,
-  u: p.sg ? 'Portion' : '', ug: p.sg || 0, ean: p.ean, src: 'off', s: p.s ?? null, fb: p.fb ?? null, sf: p.sf ?? null, na: p.na ?? null, ns: p.ns || '', mi: p.mi });
+  u: p.sg > 0 && p.sg <= 350 ? 'Portion' : '', ug: p.sg > 0 && p.sg <= 350 ? p.sg : 0, ean: p.ean, src: 'off', // ganze Packung als „Portion“ ignorieren s: p.s ?? null, fb: p.fb ?? null, sf: p.sf ?? null, na: p.na ?? null, ns: p.ns || '', mi: p.mi });
 async function pickOffByEan(f) {
   $('#amt').innerHTML = '<p class="muted">Nährwerte werden geladen…</p>';
   try {
