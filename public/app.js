@@ -408,7 +408,6 @@ function renderProf() {
   $('#calcNote').hidden = !$('#calcNote').textContent;
   $('#ownList').innerHTML = P.custom.map((f, i) => `<li class="erow"><div><b>${esc(f.n)}</b><small>${de(f.k, 1)} kcal pro 100 g${f.u ? ' · ' + esc(f.u) + ' = ' + de(f.ug) + ' g' : ''}${f.ean ? ' · EAN ' + esc(f.ean) : ''}</small></div><span></span><button class="x" data-odel="${i}" aria-label="${esc(f.n)} löschen">${XSVG}</button></li>`).join('')
     || '<li class="empty">Noch keine. Leg sie beim Hinzufügen unter „Eigenes“ an.</li>';
-  fitAll();
 }
 
 const TITLES = { fast: ['Fasten'], prog: ['Fortschritt'], prof: ['Profil'] };
@@ -1085,10 +1084,6 @@ document.addEventListener('focusout', e => {
   }, 120);
 }, true);
 
-// Körperdaten: Zahlenfelder so breit wie ihr Inhalt, damit Wert und Einheit bündig rechts stehen
-function fitIv(i) { const cv = fitIv.cv || (fitIv.cv = document.createElement('canvas').getContext('2d')), cs = getComputedStyle(i); cv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; i.style.width = Math.ceil(cv.measureText(String(i.value || i.placeholder || '0')).width) + 2 + 'px'; }
-function fitAll() { document.querySelectorAll('#bodyCard .iv input').forEach(fitIv); }
-document.querySelectorAll('#bodyCard .iv input').forEach(i => i.addEventListener('input', () => fitIv(i)));
 
 // ===== Gesten =====
 // 1) Fenster nach unten ziehen zum Schließen (wenn der Inhalt oben ist)

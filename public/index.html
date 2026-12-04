@@ -11,9 +11,9 @@
 <title>OpenBite</title>
 <meta name="description" content="track calories. not subscriptions">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/icon.svg?v=36" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/icon-180.png?v=36">
-<link rel="stylesheet" href="/style.css?v=36">
+<link rel="icon" href="/icon.svg?v=38" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png?v=38">
+<link rel="stylesheet" href="/style.css?v=38">
 </head>
 <body>
 <div id="splash" aria-hidden="true">
@@ -154,7 +154,7 @@
   <!-- Profil -->
   <section id="v-prof" hidden>
     <div class="card psum">
-      <div class="who"><span class="avatar" aria-hidden="true"><img src="/icon.svg?v=36" alt=""></span><div><b id="pWho">Dein Profil</b><small id="pWho2"></small></div><button class="linkbtn" id="pEdit" type="button">Bearbeiten</button></div>
+      <div class="who"><span class="avatar" aria-hidden="true"><img src="/icon.svg?v=38" alt=""></span><div><b id="pWho">Dein Profil</b><small id="pWho2"></small></div><button class="linkbtn" id="pEdit" type="button">Bearbeiten</button></div>
       <div class="goals" id="pGoals"></div>
     </div>
     <p class="note" id="calcNote"></p>
@@ -163,12 +163,12 @@
     <div class="card list body" id="bodyCard">
           <label class="irow"><span>Vorname</span><input id="pName" autocomplete="given-name" placeholder="für die Begrüßung" maxlength="30"></label>
           <label class="irow"><span>Geschlecht</span><select id="pSex"><option value="m">männlich</option><option value="w">weiblich</option></select></label>
-          <label class="irow"><span>Alter</span><span class="iv"><input id="pAge" type="number" inputmode="numeric" min="14" max="99"><em>Jahre</em></span></label>
-          <label class="irow"><span>Größe</span><span class="iv"><input id="pH" type="number" inputmode="numeric" min="120" max="230"><em>cm</em></span></label>
-          <label class="irow"><span>Gewicht</span><span class="iv"><input id="pW" type="number" step="0.1" inputmode="decimal" min="30" max="300"><em>kg</em></span></label>
-          <label class="irow"><span>Zielgewicht</span><span class="iv"><input id="pGoal" type="number" step="0.1" inputmode="decimal" min="30" max="300"><em>kg</em></span></label>
-          <label class="irow"><span>Schrittziel</span><span class="iv"><input id="pSteps" type="number" inputmode="numeric" step="500" min="1000" max="50000"><em>Schritte</em></span></label>
-          <label class="irow"><span>Wasserziel</span><span class="iv"><input id="pWater" type="number" inputmode="numeric" step="250" min="500" max="6000"><em>ml</em></span></label>
+          <label class="irow"><span>Alter</span><span class="iv"><input id="pAge" type="number" inputmode="numeric" min="14" max="99" placeholder="0"><em>Jahre</em></span></label>
+          <label class="irow"><span>Größe</span><span class="iv"><input id="pH" type="number" inputmode="numeric" min="120" max="230" placeholder="0"><em>cm</em></span></label>
+          <label class="irow"><span>Gewicht</span><span class="iv"><input id="pW" type="number" step="0.1" inputmode="decimal" min="30" max="300" placeholder="0"><em>kg</em></span></label>
+          <label class="irow"><span>Zielgewicht</span><span class="iv"><input id="pGoal" type="number" step="0.1" inputmode="decimal" min="30" max="300" placeholder="0"><em>kg</em></span></label>
+          <label class="irow"><span>Schrittziel</span><span class="iv"><input id="pSteps" type="number" inputmode="numeric" step="500" min="1000" max="50000" placeholder="0"><em>Schritte</em></span></label>
+          <label class="irow"><span>Wasserziel</span><span class="iv"><input id="pWater" type="number" inputmode="numeric" step="250" min="500" max="6000" placeholder="0"><em>ml</em></span></label>
     </div>
     <h3 class="sh small">Ziele</h3>
     <div class="card list set">
@@ -208,7 +208,7 @@
       <details class="disc in"><summary><i class="sq" style="background:var(--sq-gr)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h0"/></svg></i><span>Quellen und Lizenzen</span></summary><p class="note">Nährwerte der Grundnahrungsmittel: Max Rubner-Institut (2025), <a href="https://doi.org/10.25826/Data20251217-134202-0" rel="noopener">Bundeslebensmittelschlüssel (BLS) 4.0</a>, Lizenz CC BY 4.0, Werte für die App umgerechnet und ausgewählt. Produktdaten von <a href="https://world.openfoodfacts.org" rel="noopener">Open Food Facts</a>, Lizenz ODbL; sie werden von Nutzern gepflegt und können Fehler enthalten.</p></details>
       <button class="srow link red" id="logout" type="button"><span>Abmelden</span></button>
     </div>
-    <footer class="about"><img src="/icon-192.png?v=36" alt=""><b>OpenBite</b><span>track calories. not subscriptions</span><small><span id="appVer">Version 1.0</span> · von Calvin Steinbach</small></footer>
+    <footer class="about"><img src="/icon-192.png?v=38" alt=""><b>OpenBite</b><span>track calories. not subscriptions</span><small><span id="appVer">Version 1.0</span> · von Calvin Steinbach</small></footer>
   </section>
 </div>
 
@@ -256,23 +256,23 @@
       <p class="hint" id="oEanTxt" hidden></p>
       <input type="hidden" id="oEan">
       <div class="card list">
-        <label class="irow col"><span>Name</span><input id="oName" class="full" required placeholder="z. B. Diät-Shake Schoko"></label>
+        <label class="irow"><span>Name</span><input id="oName" required placeholder="z. B. Shake Schoko"></label>
       </div>
       <h3 class="sh small">Pro 100 g bzw. 100 ml <span>wie auf der Packung</span></h3>
       <div class="card list">
-        <label class="irow"><span>Kalorien</span><span class="iv"><input id="oK" type="number" step="0.1" inputmode="decimal" required><em>kcal</em></span></label>
-        <label class="irow"><span>Eiweiß</span><span class="iv"><input id="oP" type="number" step="0.1" inputmode="decimal" value="0"><em>g</em></span></label>
-        <label class="irow"><span>Kohlenhydrate</span><span class="iv"><input id="oC" type="number" step="0.1" inputmode="decimal" value="0"><em>g</em></span></label>
-        <label class="irow"><span>Fett</span><span class="iv"><input id="oF" type="number" step="0.1" inputmode="decimal" value="0"><em>g</em></span></label>
-        <label class="irow"><span>davon gesättigt</span><span class="iv"><input id="oSF" type="number" step="0.1" inputmode="decimal"><em>g</em></span></label>
-        <label class="irow"><span>davon Zucker</span><span class="iv"><input id="oS" type="number" step="0.1" inputmode="decimal"><em>g</em></span></label>
-        <label class="irow"><span>Ballaststoffe</span><span class="iv"><input id="oFB" type="number" step="0.1" inputmode="decimal"><em>g</em></span></label>
-        <label class="irow"><span>Salz</span><span class="iv"><input id="oNA" type="number" step="0.01" inputmode="decimal"><em>g</em></span></label>
+        <label class="irow"><span>Kalorien</span><span class="iv"><input id="oK" type="number" step="0.1" inputmode="decimal" required placeholder="0"><em>kcal</em></span></label>
+        <label class="irow"><span>Eiweiß</span><span class="iv"><input id="oP" type="number" step="0.1" inputmode="decimal" value="0" placeholder="0"><em>g</em></span></label>
+        <label class="irow"><span>Kohlenhydrate</span><span class="iv"><input id="oC" type="number" step="0.1" inputmode="decimal" value="0" placeholder="0"><em>g</em></span></label>
+        <label class="irow"><span>Fett</span><span class="iv"><input id="oF" type="number" step="0.1" inputmode="decimal" value="0" placeholder="0"><em>g</em></span></label>
+        <label class="irow"><span>davon gesättigt</span><span class="iv"><input id="oSF" type="number" step="0.1" inputmode="decimal" placeholder="0"><em>g</em></span></label>
+        <label class="irow"><span>davon Zucker</span><span class="iv"><input id="oS" type="number" step="0.1" inputmode="decimal" placeholder="0"><em>g</em></span></label>
+        <label class="irow"><span>Ballaststoffe</span><span class="iv"><input id="oFB" type="number" step="0.1" inputmode="decimal" placeholder="0"><em>g</em></span></label>
+        <label class="irow"><span>Salz</span><span class="iv"><input id="oNA" type="number" step="0.01" inputmode="decimal" placeholder="0"><em>g</em></span></label>
       </div>
       <h3 class="sh small">Portion <span>optional</span></h3>
       <div class="card list">
         <label class="irow"><span>Bezeichnung</span><input id="oU" placeholder="z. B. Riegel"></label>
-        <label class="irow"><span>Gramm pro Portion</span><span class="iv"><input id="oUG" type="number" inputmode="decimal"><em>g</em></span></label>
+        <label class="irow"><span>Gramm pro Portion</span><span class="iv"><input id="oUG" type="number" inputmode="decimal" placeholder="0"><em>g</em></span></label>
       </div>
       <button class="btn wide">Speichern und Menge wählen</button>
     </form>
@@ -280,10 +280,10 @@
     <form id="m-quick" hidden>
       <div class="card list">
         <label class="irow"><span>Bezeichnung</span><input id="kName" placeholder="Schnelleintrag"></label>
-        <label class="irow"><span>Kalorien</span><span class="iv"><input id="kK" type="number" inputmode="numeric" required><em>kcal</em></span></label>
-        <label class="irow"><span>Eiweiß</span><span class="iv"><input id="kP" type="number" inputmode="decimal"><em>g</em></span></label>
-        <label class="irow"><span>Kohlenhydrate</span><span class="iv"><input id="kC" type="number" inputmode="decimal"><em>g</em></span></label>
-        <label class="irow"><span>Fett</span><span class="iv"><input id="kF" type="number" inputmode="decimal"><em>g</em></span></label>
+        <label class="irow"><span>Kalorien</span><span class="iv"><input id="kK" type="number" inputmode="numeric" required placeholder="0"><em>kcal</em></span></label>
+        <label class="irow"><span>Eiweiß</span><span class="iv"><input id="kP" type="number" inputmode="decimal" placeholder="0"><em>g</em></span></label>
+        <label class="irow"><span>Kohlenhydrate</span><span class="iv"><input id="kC" type="number" inputmode="decimal" placeholder="0"><em>g</em></span></label>
+        <label class="irow"><span>Fett</span><span class="iv"><input id="kF" type="number" inputmode="decimal" placeholder="0"><em>g</em></span></label>
       </div>
       <button class="btn wide">Eintragen</button>
     </form>
@@ -295,7 +295,7 @@
     <div class="sh-head"><h2 id="spT">Aktivität</h2><button class="x round" id="spClose" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
     <form id="sForm">
       <div class="card list">
-        <label class="irow col"><span>Sportart</span><input id="sName" class="full" list="sportList" placeholder="z. B. Joggen, Radfahren, Gassi gehen" autocomplete="off" required></label>
+        <label class="irow"><span>Sportart</span><input id="sName" list="sportList" placeholder="z. B. Joggen" autocomplete="off" required></label>
         <label class="irow"><span>Dauer</span><span class="iv"><input id="sMin" type="number" inputmode="numeric" min="1" max="1440" placeholder="0"><em>min</em></span></label>
         <label class="irow"><span>Verbrannt</span><span class="iv"><input id="sKcal" type="number" inputmode="numeric" min="1" placeholder="0" required><em>kcal</em></span></label>
       </div>
@@ -322,6 +322,6 @@
 <div class="toast" id="toast" hidden></div>
 
 <script src="/vendor/zxing.min.js" defer></script>
-<script src="/app.js?v=36" defer></script>
+<script src="/app.js?v=38" defer></script>
 </body>
 </html>

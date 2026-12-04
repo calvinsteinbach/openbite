@@ -610,44 +610,32 @@ details.disc.in>summary .sq+span{flex:1}
 /* Gesten */
 #glasses{touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .sheet{background:rgba(0,0,0,calc(.32 * var(--dim,1)))}
-/* Profil › Körperdaten: aufgeräumt wie die iOS-Einstellungen – Werte als Text, Einheiten in einer Spalte */
-#bodyDisc>.list{margin-left:52px!important;border-top:.5px solid var(--sep)}
-#bodyDisc .irow{min-height:48px;padding:0 16px 0 0!important;gap:8px}
-#bodyDisc .irow::before{left:0!important}
-#bodyDisc .irow:first-child::before{display:none}
-#bodyDisc .irow>span:first-child{font-size:17px}
-#bodyDisc .irow input,#bodyDisc .irow select{background:none!important;border-radius:0;height:44px;padding:0;font-size:17px;color:var(--mut);text-align:right;-moz-appearance:textfield}
-#bodyDisc .irow input::-webkit-inner-spin-button,#bodyDisc .irow input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-#bodyDisc .irow input:focus,#bodyDisc .irow select:focus{outline:none;color:var(--acc)}
-#bodyDisc .irow input::placeholder{color:var(--ter)}
-#bodyDisc #pName{flex:1;max-width:none;width:auto;min-width:0}
-#bodyDisc .iv{display:flex;align-items:center;gap:0;flex:1;justify-content:flex-end}
-#bodyDisc .iv input{width:100%;max-width:120px;flex:1}
-#bodyDisc .iv em{flex:none;width:64px;padding-left:6px;font-style:normal;font-size:17px;color:var(--mut);text-align:left}
-#bodyDisc #pSex{flex:1;max-width:none;padding-right:70px;background-position:right 52px center!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'%3E%3Cpath d='M1.5 5.5L5 2l3.5 3.5M1.5 10.5L5 14l3.5-3.5' fill='none' stroke='%238e8e93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-size:9px 14px!important;background-repeat:no-repeat!important;text-align-last:right}
-#bodyDisc .iv input{flex:none;max-width:none;font-variant-numeric:tabular-nums}
-#bodyDisc .iv em{width:auto;padding-left:5px}
-#bodyDisc #pSex{padding-right:18px;background-position:right 0 center!important}
-/* Körperdaten linksbündig: feste Spalte für die Werte */
-#bodyDisc .irow{justify-content:flex-start;gap:0}
-#bodyDisc .irow>span:first-child{flex:0 0 132px}
-#bodyDisc .iv{flex:1;justify-content:flex-start}
-#bodyDisc .irow input,#bodyDisc .irow select{text-align:left;text-align-last:left}
-#bodyDisc #pSex{flex:none;width:auto;padding-right:20px}
-#bodyDisc .iv em{padding-left:4px}
-/* Körperdaten als eigene Karte wie iOS „Info“: Bezeichnung links, Wert rechts */
-#bodyCard{padding:0}
-#bodyCard .irow{display:flex;justify-content:space-between;gap:12px;min-height:50px;padding:0 16px!important}
-#bodyCard .irow::before{left:16px!important;right:16px!important}
-#bodyCard .irow:first-child::before{display:none}
-#bodyCard .irow>span:first-child{flex:none;font-size:17px}
-#bodyCard .irow input,#bodyCard .irow select{background:none!important;border-radius:0;height:48px;padding:0;font-size:17px;color:var(--mut);text-align:right;text-align-last:right;-moz-appearance:textfield;-webkit-appearance:none;appearance:none}
-#bodyCard .irow input::-webkit-inner-spin-button,#bodyCard .irow input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-#bodyCard .irow input:focus,#bodyCard .irow select:focus{outline:none;color:var(--acc)}
-#bodyCard .irow input::placeholder{color:var(--ter)}
-#bodyCard #pName{flex:1;max-width:none;width:auto;min-width:0}
-#bodyCard .iv{display:flex;align-items:center;flex:1;justify-content:flex-end}
-#bodyCard .iv input{flex:none;max-width:none;font-variant-numeric:tabular-nums}
-#bodyCard .iv em{flex:none;padding-left:4px;font-style:normal;font-size:17px;color:var(--mut)}
-#bodyCard #pSex{flex:none;width:auto;max-width:none;padding-right:18px;background-position:right 0 center!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'%3E%3Cpath d='M1.5 5.5L5 2l3.5 3.5M1.5 10.5L5 14l3.5-3.5' fill='none' stroke='%238e8e93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-size:9px 14px!important;background-repeat:no-repeat!important}
-#bodyCard .iv{gap:0}#bodyCard .iv em{padding-left:5px;min-width:0}
+
+/* ===== Eingabezeilen überall wie die iOS-Info-Seite: Bezeichnung links, Wert grau rechts, ohne Kästen ===== */
+.card .irow:not(.col):not(.addrow):not(.wrow):not(.link){display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;padding-top:0!important;padding-bottom:0!important}
+.card .irow:not(.col):not(.addrow):not(.wrow):not(.link)>span:first-child{flex:none;font-size:17px;max-width:62%}
+.card .irow:not(.col):not(.addrow):not(.wrow):not(.link) input,.card .irow:not(.col):not(.addrow):not(.wrow):not(.link) select{flex:1;min-width:0;width:auto!important;max-width:none!important;height:48px;padding:0!important;border:0;border-radius:0;background:none!important;font:inherit;font-size:17px;color:var(--mut);text-align:right;text-align-last:right;-webkit-appearance:none;appearance:none;-moz-appearance:textfield;font-variant-numeric:tabular-nums}
+.card .irow:not(.col):not(.addrow):not(.wrow):not(.link) input::-webkit-inner-spin-button,.card .irow:not(.col):not(.addrow):not(.wrow):not(.link) input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.card .irow:not(.col):not(.addrow):not(.wrow):not(.link) input:focus,.card .irow:not(.col):not(.addrow):not(.wrow):not(.link) select:focus{outline:none;color:var(--acc)}
+.card .irow:not(.col):not(.addrow):not(.wrow):not(.link) input::placeholder{color:var(--ter);opacity:1}
+.card .irow:not(.col):not(.addrow):not(.wrow):not(.link) input[type=date]{display:block;min-height:48px;line-height:48px}
+.card .irow:not(.col):not(.addrow):not(.wrow):not(.link) input[type=date]::-webkit-date-and-time-value{text-align:right}
+.card .irow:not(.col):not(.addrow):not(.wrow):not(.link) .iv{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:0}
+.card .irow:not(.col):not(.addrow):not(.wrow):not(.link) .iv input{flex:1;width:0!important}
+.card .irow:not(.col):not(.addrow):not(.wrow):not(.link) .iv em{flex:none;padding-left:5px;min-width:0;font-style:normal;font-size:17px;color:var(--mut)}
+.card .irow:not(.col):not(.addrow):not(.wrow):not(.link) select{flex:0 1 auto;padding-right:18px!important;background-position:right 0 center!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'%3E%3Cpath d='M1.5 5.5L5 2l3.5 3.5M1.5 10.5L5 14l3.5-3.5' fill='none' stroke='%238e8e93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-size:9px 14px!important;background-repeat:no-repeat!important}
+.card .irow:not(.col):not(.addrow):not(.wrow):not(.link) .num{color:var(--mut);font-weight:400}
+/* Zeilen mit Unterzeile (z. B. Schritte): Unterzeile kleiner, Wert bleibt rechts */
+.card .irow:not(.col):not(.addrow):not(.wrow):not(.link)>span:first-child small{font-size:13px}
+/* Mehrzeilige Felder (Name, Sportart, Notiz): Feld ohne Kasten, nur die Notiz behält eine Fläche */
+.card .irow.col input{background:none!important;padding:0!important;height:28px;font-size:17px;color:var(--ink)}
+.card .irow.col input:focus{outline:none}
+/* Trennlinien in Karten mit Eingabezeilen: links und rechts eingerückt */
+.card.list .irow::before{right:16px}
+/* Aufklapp-Inhalte in Karten nicht doppelt einrücken */
+.discs details.disc.in>.list,.discs details.disc.in>ul,.discs details.disc.in>form{margin-left:0!important}
+.discs details.disc.in>.note{margin-left:16px}
+#v-prog .discs .irow:not(.col)>span:first-child{max-width:55%}
+/* Eingabefelder mit Text (Name, Sportart): Text in normaler Farbe sobald ausgefüllt */
+.card .irow input:not([type=number]):not(:placeholder-shown){color:var(--ink)}
+input[list]::-webkit-calendar-picker-indicator,input[list]::-webkit-list-button{display:none!important;opacity:0}
