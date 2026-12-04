@@ -785,7 +785,7 @@ function pick(f) {
   picked.po = po.list;
   const opt = (x, i) => `<option value="${i}">${esc(x.u)} (${de(x.g, 1)} g)${i >= po.own ? ' ca.' : ''}</option>`;
   $('#amt').innerHTML = `<div class="amtbox"><div class="amthead"><b>${esc(f.n)} ${nsBadge(f.ns)}</b><button class="star${fav ? ' on' : ''}" id="aFav" aria-pressed="${fav}" aria-label="Favorit"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></button></div><small class="muted">${esc(sub(f))}</small><div class="amtrow"><input id="aQty" type="number" step="0.1" inputmode="decimal" value="${po.own ? 1 : 100}" aria-label="Menge"><select id="aUnit" aria-label="Einheit">${po.list.slice(0, po.own).map(opt).join('')}<option value="g"${po.own ? '' : ' selected'}>Gramm</option>${po.list.slice(po.own).length ? `<optgroup label="Haushaltsmaße (ungefähr)">${po.list.map(opt).slice(po.own).join('')}</optgroup>` : ''}</select></div><button class="linkbtn" id="aPortion">+ Eigene Portionsgröße</button><p class="big" id="aK"></p><p class="note" id="aM" style="margin:2px 0 0"></p><button class="btn wide" id="aAdd">Hinzufügen</button></div>`;
-  upd(); $('#amt').scrollIntoView({ block: 'nearest' });
+  upd(); panelReveal($('#amt'));
 }
 const unitP = () => { const v = $('#aUnit').value; return v === 'g' ? null : picked.po[+v]; };
 const grams = () => { const q = +$('#aQty').value || 0, u = unitP(); return u ? q * u.g : q; };
@@ -889,7 +889,7 @@ async function lookup(raw) {
     if (r.error) throw new Error('off');
     newEan = c; setOwnEan(c);
     $('#oEanTxt').textContent = r.incomplete ? `Barcode ${c} kennt Open Food Facts, aber ohne Nährwerte. Trag sie einmal von der Packung ein.` : `Barcode ${c} gibt es bei Open Food Facts noch nicht. Trag die Werte einmal von der Packung ein, danach erkennt die App es sofort.`;
-    mode('own'); $('#oName').focus();
+    mode('own'); $('#oName').focus({ preventScroll: true });
   } catch { $('#bcMsg').textContent = 'Open Food Facts nicht erreichbar. Versuch es gleich nochmal oder leg das Produkt unter „Eigenes“ an.'; }
 }
 
@@ -935,12 +935,12 @@ document.addEventListener('click', e => {
   else if (ds.pick) { const [l, i] = ds.pick.split(':'); const f = lists[l] && lists[l][+i]; if (f) { if (f.k === null) pickOffByEan(f); else pick(f); } }
   else if (b.id === 'aAdd') addPicked();
   else if (b.id === 'scanBtn') startCam();
-  else if (b.id === 'sportAdd') { $('#sForm').reset(); sKcalManual = false; $('#sportSheet').hidden = false; setTimeout(() => $('#sName').focus(), 250); }
+  else if (b.id === 'sportAdd') { $('#sForm').reset(); sKcalManual = false; $('#sportSheet').hidden = false; setTimeout(() => $('#sName').focus({ preventScroll: true }), 250); }
   else if (b.id === 'spClose') $('#sportSheet').hidden = true;
   else if (ds.mo) { const k = ds.mo + cur; openMeals.has(k) ? openMeals.delete(k) : openMeals.add(k); renderDiary(); }
   else if (b.id === 'fab') openSheet(defaultMeal());
   else if (b.id === 'tW') { const d = getDay(cur); d.water = (+d.water || 0) + 250; saveDay(cur); renderDiary(); toast(`Wasser: ${de(d.water / 1000, 2)} l`, () => { d.water = Math.max(0, d.water - 250); saveDay(cur); renderDiary(); }); }
-  else if (b.id === 'tS') { setTimeout(() => { $('#steps').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('#steps').focus(); }, 60); }
+  else if (b.id === 'tS') { setTimeout(() => { $('#steps').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('#steps').focus({ preventScroll: true }); }, 60); }
   else if (b.id === 'tB') $('#sportAdd').click();
   else if (b.id === 'scanIc') mode('scan');
   else if (b.id === 'allStages') { allStages = !allStages; tickFast(); }
@@ -1048,6 +1048,41 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('gesturechange', e => e.preventDefault());
 if ('serviceWorker' in navigator && !window.OB_APP) navigator.serviceWorker.register('/sw.js').catch(() => {});
 boot();
+
+// ===== Bildschirm bleibt stehen =====
+// Element innerhalb eines Fensters sichtbar machen, ohne die Seite dahinter zu verschieben
+function panelReveal(el) {
+  const pn = el && el.closest('.panel'); if (!pn) return;
+  const r = el.getBoundingClientRect(), pr = pn.getBoundingClientRect();
+  if (r.bottom > pr.bottom) pn.scrollTop += Math.min(r.bottom - pr.bottom + 16, r.top - pr.top - 8);
+  else if (r.top < pr.top) pn.scrollTop -= pr.top - r.top + 8;
+}
+// Solange ein Fenster offen ist, steht die Seite dahinter fest (iOS verschiebt sie sonst beim Tippen)
+let lockY = null;
+const jump = y => { const h = document.documentElement, b = h.style.scrollBehavior; h.style.scrollBehavior = 'auto'; scrollTo(0, y); h.style.scrollBehavior = b; };
+function syncLock() {
+  const open = [...document.querySelectorAll('.sheet')].some(x => !x.hidden), b = document.body;
+  if (open && lockY === null) { lockY = scrollY; Object.assign(b.style, { position: 'fixed', top: -lockY + 'px', left: '0', right: '0' }); }
+  else if (!open && lockY !== null) { const y = lockY; lockY = null; Object.assign(b.style, { position: '', top: '', left: '', right: '' }); jump(y); }
+}
+const lockObs = new MutationObserver(syncLock);
+for (const x of document.querySelectorAll('.sheet')) lockObs.observe(x, { attributes: true, attributeFilter: ['hidden'] });
+// Auswahllisten (iOS-Auswahlrad schiebt die Seite): danach wieder an die alte Stelle
+let focusY = null, focusT = 0;
+document.addEventListener('focusin', e => {
+  if (!e.target.matches('select') || e.target.closest('.sheet') || lockY !== null) return;
+  if (focusY === null) focusY = scrollY; clearTimeout(focusT);
+}, true);
+document.addEventListener('focusout', e => {
+  if (focusY === null || !e.target.matches('select')) return;
+  clearTimeout(focusT);
+  focusT = setTimeout(() => {
+    const a = document.activeElement;
+    if (a && a.matches && a.matches('select')) return; // nächste Auswahl aktiv: noch nicht zurück
+    const y = focusY; focusY = null;
+    if (lockY === null && Math.abs(scrollY - y) > 2) jump(y);
+  }, 120);
+}, true);
 
 // ===== Gesten =====
 // 1) Fenster nach unten ziehen zum Schließen (wenn der Inhalt oben ist)
