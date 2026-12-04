@@ -735,3 +735,4 @@ html.onb-open body{overflow:hidden}
 .onb .sh.small{margin-top:20px}
 .onb .btn.wide{margin-top:20px}
 #onbErr:empty{display:none}#onbErr{color:var(--r-t)}
+html.camfallback #scanBtn{display:none}

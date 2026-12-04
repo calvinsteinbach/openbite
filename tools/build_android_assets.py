@@ -26,6 +26,10 @@ def main():
     # index.html
     html = open(os.path.join(PUB, 'index.html'), encoding='utf-8').read()
     html = html.replace('<html lang="de">', '<html lang="de" class="app">', 1)
+    # Etwas kleinerer Maßstab als im Browser (passend zu MainActivity.UI_SCALE)
+    vp = '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">'
+    assert vp in html, 'Viewport-Tag nicht gefunden'
+    html = html.replace(vp, '<meta name="viewport" content="width=device-width,initial-scale=0.88,minimum-scale=0.88,maximum-scale=0.88,user-scalable=no,viewport-fit=cover">', 1)
     html = re.sub(r'\s*<link rel="manifest"[^>]*>', '', html)
     tag = '<script src="/vendor/zxing.min.js" defer></script>'
     assert tag in html, 'zxing-Skript nicht gefunden'

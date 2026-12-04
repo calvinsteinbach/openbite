@@ -55,6 +55,9 @@ import java.util.concurrent.Executors;
  * Alle Daten bleiben im privaten App-Speicher. Ins Internet gehen nur Anfragen an Open Food Facts.
  */
 public class MainActivity extends Activity {
+    /** Maßstab der Oberfläche (1 = wie iPhone-Version). 0,88 wirkt auf Android-Handys übersichtlicher. */
+    static final float UI_SCALE = 0.88f;
+
     private static final String HOST = "appassets.androidplatform.net";
     private static final int REQ_FILE = 1, REQ_CAMERA = 2;
 
@@ -83,6 +86,10 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         s.setMediaPlaybackRequiresUserGesture(false); // Kamera-Vorschau (Ausweichlösung)
         s.setTextZoom(100);
+        // Oberfläche etwas kleiner darstellen (Seitenmaßstab aus dem Viewport-Tag in index.html, siehe build_android_assets.py)
+        s.setUseWideViewPort(true);
+        s.setLoadWithOverviewMode(false);
+        s.setSupportZoom(false);
 
         // Eigene Dateien unter fester https-Adresse, Wurzel "/" = assets/
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
@@ -182,7 +189,7 @@ public class MainActivity extends Activity {
                 ime = Math.max(0, ins.getSystemWindowInsetBottom() - bottom);
             }
             v.setPadding(left, 0, right, ime);
-            float d = getResources().getDisplayMetrics().density;
+            float d = getResources().getDisplayMetrics().density * UI_SCALE;
             insetsJs = "if(document.documentElement){document.documentElement.style.setProperty('--sat','" + (top / d) + "px');"
                     + "document.documentElement.style.setProperty('--sab','" + (ime > 0 ? 0 : bottom / d) + "px');}";
             applyInsets();
