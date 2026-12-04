@@ -604,3 +604,6 @@ details.disc.in>summary .sq+span{flex:1}
 .erow.qrow{grid-template-columns:minmax(0,1fr) auto!important;padding-right:12px!important}
 .erow.qrow small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .erow.qrow .ek{color:var(--ink);font-weight:600}
+/* Schnell-Eintragen-Knopf: immer ein exakter Kreis, Plus mittig (Safari) */
+.res li .qadd{flex:0 0 32px!important;width:32px!important;min-width:32px!important;max-width:32px!important;height:32px!important;padding:0!important;border-radius:50%!important;display:block!important;position:relative;overflow:visible}
+.res li .qadd svg{position:absolute;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);margin:0}
