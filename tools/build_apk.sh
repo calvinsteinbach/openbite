@@ -9,6 +9,8 @@ KEY="$HOME/.config/openbite"
 IMG="ghcr.io/cirruslabs/android-sdk:35"
 GRADLE="8.11.1"
 
+# Versionsanzeige in der Web-App (iPhone) auf dieselbe Nummer setzen
+sed -i -E "s|<span id=\"appVer\">Version [0-9.]+</span>|<span id=\"appVer\">Version 1.0.$N</span>|" public/index.html
 python3 -I tools/build_android_assets.py
 tar czf /tmp/ob-android.tgz -C android --exclude=./app/build --exclude=./.gradle --exclude=./build --exclude=./web .
 

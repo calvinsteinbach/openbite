@@ -650,3 +650,16 @@ input[list]::-webkit-calendar-picker-indicator,input[list]::-webkit-list-button{
 html.t-diary .toast{bottom:calc(var(--tb-b) + 134px)!important}
 body{padding-bottom:calc(var(--tb-b) + 150px)!important}
 .tabs,#fab{width:min(440px,calc(100% - 32px))!important}
+/* Fußzeile im Profil: kompakt, neues Indigo-Logo, aktuelle Version */
+.about{display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:12px;margin:28px auto 8px!important;padding:0!important;text-align:left!important}
+.about .alogo{flex:none;width:44px;height:44px;overflow:visible}
+.about .alogo .dk{fill:light-dark(#5856d6,#5e5ce6)}
+.about .alogo .gz{fill:light-dark(#7d7bf0,#8583ff);stroke:var(--bg);stroke-width:13;stroke-linejoin:round}
+.about .alogo .bgf{fill:var(--bg)}
+.about .alogo .cr{display:none}
+.about div{display:grid;gap:1px}
+.about b{font-size:15px!important;line-height:20px;margin:0!important}
+.about div>span{font-size:13px!important;line-height:17px;color:var(--mut)}
+.about small{font-size:12px!important;line-height:16px;color:var(--ter)!important;margin:0!important}
+.about small span{font-size:inherit!important;color:inherit!important}
+html:not(.t-diary) body{padding-bottom:calc(var(--tb-b) + 84px)!important}
