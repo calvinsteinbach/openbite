@@ -774,3 +774,11 @@ html[data-accent=ozean]{--a:#1a6fe0;--ad:#3b8cff;--at:#0b4fa8;--atd:#a0c8ff;--al
 /* Kein Tipp-Rahmen beim Antippen */
 button,a,label,summary,[role=button]{-webkit-tap-highlight-color:transparent}
 button:focus:not(:focus-visible),.drop:focus{outline:none}
+/* Segmente: abgerundete Rechtecke wie die Karten, Abstand zur Suchleiste */
+.seg{border-radius:14px!important}
+.seg button{border-radius:11px!important;height:36px}
+.seg button.on{box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#shSeg{margin:16px 0 12px!important}
+/* Kein Tipp-Kasten (Android) */
+*{-webkit-tap-highlight-color:transparent}
+.tab:focus,.tab:focus-visible:not(:hover){outline:none}
