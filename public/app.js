@@ -699,14 +699,14 @@ const cpSel = () => [...document.querySelectorAll('#cpList input:checked')].map(
 async function doCopy() {
   const sel = cpSel(), to = $('#cpDate').value, m = $('#cpMeal').value; if (!sel.length || !/^\d{4}-\d{2}-\d{2}$/.test(to)) return;
   const d = await ensureDay(to); d[m].push(...JSON.parse(JSON.stringify(sel))); saveDay(to);
-  $('#copySheet').hidden = true; renderDiary();
+  hideSheet($('#copySheet')); renderDiary();
   toast(`${sel.length} ${sel.length === 1 ? 'Eintrag' : 'Einträge'} kopiert nach ${MEALS.find(x => x[0] === m)[1]}, ${dayLabel(to)}.`);
 }
 function cpAsDish() {
   const sel = cpSel(); if (!sel.length) return;
   const n = (prompt('Name für das Gericht', MEALS.find(m => m[0] === cpFrom)[1] + ' ' + new Date(cur + 'T12:00:00').toLocaleDateString('de-DE')) || '').trim().slice(0, 60); if (!n) return;
   P.dishes = [...(P.dishes || []).filter(x => x.n !== n), { n, items: JSON.parse(JSON.stringify(sel)) }]; saveP();
-  $('#copySheet').hidden = true; toast(`„${n}“ gespeichert. Du findest es beim Hinzufügen ganz oben.`);
+  hideSheet($('#copySheet')); toast(`„${n}“ gespeichert. Du findest es beim Hinzufügen ganz oben.`);
 }
 
 // ---------- Kurze Meldung ----------
@@ -814,7 +814,13 @@ function openSheet(m) {
   $('#sheet').hidden = false; picked = null; offResults = []; $('#amt').innerHTML = ''; $('#q').value = ''; setOwnEan('');
   mode('search'); renderRes();
 }
-function closeSheet() { stopCam(); $('#sheet').hidden = true; }
+// Fenster weich schließen: Hintergrund blendet aus, Fenster gleitet nach unten (kein Helligkeitssprung)
+function hideSheet(el) {
+  if (!el || el.hidden || el.classList.contains('closing')) return;
+  el.classList.add('closing');
+  setTimeout(() => { el.hidden = true; el.classList.remove('closing'); const p = el.querySelector('.panel'); if (p) { p.style.transform = ''; p.style.transition = ''; } el.style.removeProperty('--dim'); }, 240);
+}
+function closeSheet() { stopCam(); hideSheet($('#sheet')); }
 function mode(m) {
   if (m !== 'search' && typeof setFull === 'function') setFull($('#sheet .panel'), true);
   document.querySelectorAll('#shSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === (m === 'scan' ? 'search' : m))); // Scannen gehört zu „Suchen“
@@ -1001,7 +1007,7 @@ document.addEventListener('click', e => {
   else if (ds.cp) openCopy(ds.cp);
   else if (b.id === 'cpGo') doCopy();
   else if (b.id === 'cpDish') cpAsDish();
-  else if (b.id === 'cpClose') $('#copySheet').hidden = true;
+  else if (b.id === 'cpClose') hideSheet($('#copySheet'));
   else if (b.id === 'cpAll') { const all = [...document.querySelectorAll('#cpList input')], on = all.every(x => x.checked); all.forEach(x => { x.checked = !on; }); }
   else if (b.id === 'tipNext') { tipOff++; renderTip(); }
   else if (b.id === 'microBtn') { microOpen = !microOpen; $('#micro').hidden = !(nutOpen && microOpen); b.textContent = microOpen ? 'Weniger anzeigen' : 'Vitamine, Mineralstoffe und mehr'; }
@@ -1025,7 +1031,7 @@ document.addEventListener('click', e => {
   else if (b.id === 'aAdd') addPicked();
   else if (b.id === 'scanBtn') startCam();
   else if (b.id === 'sportAdd') { $('#sForm').reset(); sKcalManual = false; $('#sHint').textContent = ''; $('#sportSheet').hidden = false; setTimeout(() => $('#sName').focus({ preventScroll: true }), 250); }
-  else if (b.id === 'spClose') $('#sportSheet').hidden = true;
+  else if (b.id === 'spClose') hideSheet($('#sportSheet'));
   else if (ds.mo) { const k = ds.mo + cur; openMeals.has(k) ? openMeals.delete(k) : openMeals.add(k); renderDiary(); }
   else if (b.id === 'fab') openSheet(defaultMeal());
   else if (b.id === 'tW') { const d = getDay(cur); d.water = (+d.water || 0) + 250; saveDay(cur); renderDiary(); toast(`Wasser: ${de(d.water / 1000, 2)} l`, () => { d.water = Math.max(0, d.water - 250); saveDay(cur); renderDiary(); }); }
@@ -1045,9 +1051,9 @@ document.addEventListener('click', e => {
   }
 });
 $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#sportSheet').hidden) $('#sportSheet').hidden = true; else if (!$('#copySheet').hidden) $('#copySheet').hidden = true; else if (!$('#sheet').hidden) closeSheet(); } });
-$('#sportSheet').addEventListener('click', e => { if (e.target.id === 'sportSheet') $('#sportSheet').hidden = true; });
-$('#copySheet').addEventListener('click', e => { if (e.target.id === 'copySheet') $('#copySheet').hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#sportSheet').hidden) hideSheet($('#sportSheet')); else if (!$('#copySheet').hidden) hideSheet($('#copySheet')); else if (!$('#sheet').hidden) closeSheet(); } });
+$('#sportSheet').addEventListener('click', e => { if (e.target.id === 'sportSheet') hideSheet($('#sportSheet')); });
+$('#copySheet').addEventListener('click', e => { if (e.target.id === 'copySheet') hideSheet($('#copySheet')); });
 let sKcalManual = false, blsT = 0;
 document.addEventListener('input', e => { const id = e.target.id;
   if (id === 'q') { offResults = []; renderRes(); clearTimeout(blsT); const q = e.target.value.trim();
@@ -1084,7 +1090,7 @@ $('#bcImg').addEventListener('change', async e => {
 });
 $('#sForm').addEventListener('submit', e => { e.preventDefault(); const k = +$('#sKcal').value; if (!(k > 0)) return;
   const min = +$('#sMin').value || 0, nm = $('#sName').value.trim().slice(0, 60);
-  getDay(cur).sport.push(min ? { name: nm, min, kcal: k } : { name: nm, kcal: k }); saveDay(cur); e.target.reset(); sKcalManual = false; $('#sHint').textContent = ''; $('#sportSheet').hidden = true; renderDiary(); toast(`„${nm}“ eingetragen`); });
+  getDay(cur).sport.push(min ? { name: nm, min, kcal: k } : { name: nm, kcal: k }); saveDay(cur); e.target.reset(); sKcalManual = false; $('#sHint').textContent = ''; hideSheet($('#sportSheet')); renderDiary(); toast(`„${nm}“ eingetragen`); });
 $('#mForm').addEventListener('submit', e => { e.preventDefault(); const v = +$('#mVal').value, d = $('#mDate').value, k = $('#mKind').value; if (!(v > 0) || !d) return;
   P.measures = [...(P.measures || []).filter(m => !(m.d === d && m.k === k)), { d, k, v }]; saveP(); $('#mVal').value = ''; renderMeasures(); });
 $('#m-own').addEventListener('submit', e => { e.preventDefault();
@@ -1241,7 +1247,7 @@ $('#q').addEventListener('focus', () => { const pn = $('#sheet .panel'); [0, 120
 
 // ===== Gesten =====
 // 1) Fenster ziehen: „Hinzufügen“ öffnet halb hoch; nach oben ziehen = ganz auf, nach unten = halb bzw. zu
-const sheetClose = id => { if (id === 'sheet') closeSheet(); else $('#' + id).hidden = true; };
+const sheetClose = id => { if (id === 'sheet') closeSheet(); else hideSheet($('#' + id)); };
 const setFull = (pn, on) => { pn.classList.toggle('half', !on); pn.classList.toggle('full', on); };
 for (const sh of document.querySelectorAll('.sheet')) {
   const pn = sh.querySelector('.panel'), det = sh.id === 'sheet'; let y0 = 0, x0 = 0, t0 = 0, dy = 0, drag = false, armed = false, up = false;
@@ -1269,7 +1275,7 @@ for (const sh of document.querySelectorAll('.sheet')) {
     if (go && det && pn.classList.contains('full')) { pn.style.transform = ''; sh.style.removeProperty('--dim'); setFull(pn, false); setTimeout(() => { pn.style.transition = ''; }, 260); } // ganz → halb
     else if (go) {
       pn.style.transform = 'translateY(105%)';
-      setTimeout(() => { sheetClose(sh.id); pn.style.transition = ''; pn.style.transform = ''; sh.style.removeProperty('--dim'); }, 230);
+      sheetClose(sh.id);
     } else { pn.style.transform = ''; sh.style.removeProperty('--dim'); setTimeout(() => { pn.style.transition = ''; }, 260); }
   };
   pn.addEventListener('touchend', end); pn.addEventListener('touchcancel', end);
