@@ -1240,7 +1240,8 @@ function fitSheets() {
     s.style.top = VV.offsetTop + 'px'; s.style.height = VV.height + 'px'; s.style.bottom = 'auto'; s.style.setProperty('--vvh', VV.height + 'px');
   }
 }
-if (VV) { VV.addEventListener('resize', fitSheets); VV.addEventListener('scroll', fitSheets); }
+let fitT = 0; const fitSoon = () => { cancelAnimationFrame(fitT); fitT = requestAnimationFrame(fitSheets); }; // pro Bild höchstens einmal
+if (VV) { VV.addEventListener('resize', fitSoon); VV.addEventListener('scroll', fitSoon); }
 new MutationObserver(fitSheets).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
 // Suchfeld antippen: Fenster nach oben scrollen, damit Suche und Treffer sichtbar bleiben
 $('#q').addEventListener('focus', () => { const pn = $('#sheet .panel'); [0, 120, 350].forEach(t => setTimeout(() => { pn.scrollTop = 0; fitSheets(); }, t)); });

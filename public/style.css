@@ -805,3 +805,8 @@ html.sheet-open #tabs,html.sheet-open #fab{visibility:hidden;pointer-events:none
 .sheet{transition:background-color .24s ease}
 .sheet.closing{background-color:rgba(0,0,0,0)!important;pointer-events:none}
 .sheet.closing .panel{transform:translateY(105%)!important;transition:transform .24s cubic-bezier(.4,0,1,1)!important}
+/* Tastatur ein/aus: Fenster folgt weich statt zu springen (Höhen relativ zum Fensterbereich) */
+.sheet{transition:background-color .24s ease,top .3s cubic-bezier(.2,.8,.2,1),height .3s cubic-bezier(.2,.8,.2,1)}
+.panel{max-height:calc(100% - env(safe-area-inset-top) - 16px)!important}
+#sheet .panel.full{height:calc(100% - env(safe-area-inset-top) - 16px)}
+#sheet .panel.half{height:min(58dvh,calc(100% - env(safe-area-inset-top) - 16px))}
