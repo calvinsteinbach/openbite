@@ -1048,4 +1048,53 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('gesturechange', e => e.preventDefault());
 if ('serviceWorker' in navigator && !window.OB_APP) navigator.serviceWorker.register('/sw.js').catch(() => {});
 boot();
+
+// ===== Gesten =====
+// 1) Fenster nach unten ziehen zum Schließen (wenn der Inhalt oben ist)
+const sheetClose = id => { if (id === 'sheet') closeSheet(); else $('#' + id).hidden = true; };
+for (const sh of document.querySelectorAll('.sheet')) {
+  const pn = sh.querySelector('.panel'); let y0 = 0, x0 = 0, t0 = 0, dy = 0, drag = false, armed = false;
+  pn.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) return;
+    const tg = e.target;
+    armed = pn.scrollTop <= 0 && !tg.closest('input[type=range],textarea,.fchips,.qty');
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = Date.now(); dy = 0; drag = false;
+  }, { passive: true });
+  pn.addEventListener('touchmove', e => {
+    if (!armed) return;
+    const d = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0);
+    if (!drag) { if (d > 8 && d > dx * 1.2 && pn.scrollTop <= 0) { drag = true; pn.style.transition = 'none'; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } else if (d < -4 || dx > 12) { armed = false; return; } else return; }
+    e.preventDefault(); dy = Math.max(0, d - 8);
+    pn.style.transform = `translateY(${dy}px)`; sh.style.setProperty('--dim', Math.max(0, 1 - dy / 500));
+  }, { passive: false });
+  const end = () => {
+    if (!drag) return; drag = false; armed = false;
+    const v = dy / Math.max(1, Date.now() - t0);
+    pn.style.transition = 'transform .25s cubic-bezier(.2,.8,.2,1)';
+    if (dy > 120 || (dy > 40 && v > .5)) {
+      pn.style.transform = 'translateY(105%)';
+      setTimeout(() => { sheetClose(sh.id); pn.style.transition = ''; pn.style.transform = ''; sh.style.removeProperty('--dim'); }, 230);
+    } else { pn.style.transform = ''; sh.style.removeProperty('--dim'); setTimeout(() => { pn.style.transition = ''; }, 260); }
+  };
+  pn.addEventListener('touchend', end); pn.addEventListener('touchcancel', end);
+}
+// 2) Über die Wassertropfen wischen, um die Menge zu wählen
+(() => {
+  const g = $('#glasses'); let on = false, x0 = 0, y0 = 0, val = -1, lastSwipe = 0;
+  const idxAt = x => {
+    const ds = [...g.querySelectorAll('.drop')]; if (!ds.length) return -1;
+    const r0 = ds[0].getBoundingClientRect(); if (x < r0.left) return -1;
+    let best = 0; ds.forEach((d, i) => { if (d.getBoundingClientRect().left <= x) best = i; }); return best;
+  };
+  const show = i => { g.querySelectorAll('.drop').forEach((d, j) => d.classList.toggle('on', j <= i)); $('#wTxt').textContent = `${de((i + 1) * .25, 2)} von ${de((+P.water || 2500) / 1000, 1)} l`; };
+  g.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; on = false; val = -1; }, { passive: true });
+  g.addEventListener('touchmove', e => {
+    const t = e.touches[0];
+    if (!on) { if (Math.abs(t.clientX - x0) > 8 && Math.abs(t.clientX - x0) > Math.abs(t.clientY - y0)) on = true; else return; }
+    e.preventDefault(); const i = idxAt(t.clientX); if (i !== val) { val = i; show(i); }
+  }, { passive: false });
+  const end = () => { if (!on) return; on = false; lastSwipe = Date.now(); const d = getDay(cur); d.water = (val + 1) * 250; saveDay(cur); renderDiary(); };
+  g.addEventListener('touchend', end); g.addEventListener('touchcancel', end);
+  g.addEventListener('click', e => { if (Date.now() - lastSwipe < 500) { e.stopPropagation(); e.preventDefault(); } }, true);
+})();
 }

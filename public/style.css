@@ -607,3 +607,6 @@ details.disc.in>summary .sq+span{flex:1}
 /* Schnell-Eintragen-Knopf: immer ein exakter Kreis, Plus mittig (Safari) */
 .res li .qadd{flex:0 0 32px!important;width:32px!important;min-width:32px!important;max-width:32px!important;height:32px!important;padding:0!important;border-radius:50%!important;display:block!important;position:relative;overflow:visible}
 .res li .qadd svg{position:absolute;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);margin:0}
+/* Gesten */
+#glasses{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.sheet{background:rgba(0,0,0,calc(.32 * var(--dim,1)))}
