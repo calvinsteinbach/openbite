@@ -1236,14 +1236,15 @@ const VV = window.visualViewport;
 function fitSheets() {
   for (const s of document.querySelectorAll('.sheet')) {
     if (!VV || s.hidden) { s.style.top = s.style.height = s.style.bottom = ''; s.style.removeProperty('--vvh'); continue; }
-    s.style.top = VV.offsetTop + 'px'; s.style.height = VV.height + 'px'; s.style.bottom = 'auto'; s.style.setProperty('--vvh', VV.height + 'px');
+    const t = Math.round(VV.offsetTop) + 'px', h = Math.round(VV.height) + 'px';
+    if (s.style.top !== t) s.style.top = t; if (s.style.height !== h) { s.style.height = h; s.style.setProperty('--vvh', h); } s.style.bottom = 'auto';
   }
 }
 let fitT = 0; const fitSoon = () => { cancelAnimationFrame(fitT); fitT = requestAnimationFrame(fitSheets); }; // pro Bild höchstens einmal
 if (VV) { VV.addEventListener('resize', fitSoon); VV.addEventListener('scroll', fitSoon); }
 new MutationObserver(fitSheets).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
 // Suchfeld antippen: Fenster nach oben scrollen, damit Suche und Treffer sichtbar bleiben
-$('#q').addEventListener('focus', () => { const pn = $('#sheet .panel'); [0, 120, 350].forEach(t => setTimeout(() => { pn.scrollTop = 0; fitSheets(); }, t)); });
+$('#q').addEventListener('focus', () => { $('#sheet .panel').scrollTop = 0; });
 
 // ===== Gesten =====
 // 1) Fenster ziehen
@@ -1292,7 +1293,9 @@ function sheetIn() { detent = 'half'; SP.classList.add('half'); SP.classList.rem
   };
   SP.addEventListener('touchend', end); SP.addEventListener('touchcancel', end);
   // Tippen ins Suchfeld / Formular braucht Platz für die Tastatur → ganz auf
-  SP.addEventListener('focusin', e => { if (e.target.matches('input:not([type=file]),textarea,select:not(#shMeal)')) setFull(SP, true); });
+  const quickFull = () => { if (detent === 'full') return; detent = 'full'; SP.classList.add('full'); SP.classList.remove('half'); SP.style.transition = 'transform .2s ease-out'; SP.style.transform = 'translate3d(0,0,0)'; SH.style.setProperty('--dim', 1); };
+  SP.addEventListener('touchstart', e => { if (e.target.closest('input:not([type=file]),textarea')) quickFull(); }, { passive: true });
+  SP.addEventListener('focusin', e => { if (e.target.matches('input:not([type=file]),textarea,select:not(#shMeal)')) quickFull(); });
   // Griff antippen wechselt halb/ganz
   SP.addEventListener('click', e => { const r = SP.getBoundingClientRect(); if (e.clientY - r.top < 22 && !e.target.closest('button')) setFull(SP, detent === 'half'); });
   addEventListener('resize', () => { if (!SH.hidden) placeDet(detent === 'full' ? 0 : halfOff(), false); });
