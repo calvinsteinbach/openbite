@@ -1,4 +1,4 @@
-"""Baut die iPhone-Variante ohne Server (PWA) nach dist/pwa – für GitHub Pages.
+"""Baut die iPhone-Variante ohne Server (PWA) nach dist/pwa, für GitHub Pages.
 Wie die Android-App: alle Daten bleiben im Browser des Geräts (localStorage), Lebensmittel-Datenbank (BLS) ist dabei,
 Open Food Facts wird direkt vom Gerät abgefragt. Pfade sind relativ, damit die App auch unter /openbite/ läuft."""
 import json, os, re, shutil

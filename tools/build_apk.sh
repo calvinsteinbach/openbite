@@ -10,7 +10,7 @@ IMG="ghcr.io/cirruslabs/android-sdk:35"
 GRADLE="8.11.1"
 
 # Syntaxprüfung (verhindert kaputte Builds)
-scp -q public/app.js contabo:/tmp/ob-check.js && ssh contabo 'docker run --rm -v /tmp/ob-check.js:/a.js:ro node:24-alpine node --check /a.js' || { echo 'Syntaxfehler in public/app.js – Abbruch'; exit 1; }
+scp -q public/app.js contabo:/tmp/ob-check.js && ssh contabo 'docker run --rm -v /tmp/ob-check.js:/a.js:ro node:24-alpine node --check /a.js' || { echo 'Syntaxfehler in public/app.js, Abbruch'; exit 1; }
 # Versionsanzeige in der Web-App (iPhone) auf dieselbe Nummer setzen
 sed -i -E "s|<span id=\"appVer\">Version [0-9.]+</span>|<span id=\"appVer\">Version 1.0.$N</span>|" public/index.html
 python3 -I tools/build_android_assets.py

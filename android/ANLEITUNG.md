@@ -1,6 +1,6 @@
 # OpenBite für Android
 
-**track calories. not subscriptions** – Kalorientagebuch ohne Werbung, ohne Abo, ohne Konto.
+**track calories. not subscriptions.** Kalorientagebuch ohne Werbung, ohne Abo, ohne Konto.
 Von Calvin Steinbach.
 
 ## Installieren
@@ -25,8 +25,8 @@ Von Calvin Steinbach.
 
 ## Sicherung / neues Handy
 
-- **Profil → Daten → Export als JSON**: speichert eine Sicherung im Ordner „Download“.
-- Auf dem neuen Handy: OpenBite installieren, Sicherungsdatei rüberkopieren, **Profil → Daten → Sicherung importieren**.
+- **Profil → App → Daten sichern**: speichert eine Sicherung im Ordner „Download“.
+- Auf dem neuen Handy: OpenBite installieren, Sicherungsdatei rüberkopieren, **Profil → App → Sicherung importieren**.
 
 ## Quellen und Lizenzen
 
@@ -35,3 +35,8 @@ Von Calvin Steinbach.
 - Produktdaten: Open Food Facts, Lizenz ODbL.
 - Barcode-Lesen (Ausweichlösung): ZXing, Apache-Lizenz 2.0.
 - Die App ersetzt keine ärztliche oder Ernährungsberatung.
+
+## Lizenz
+
+Copyright © 2026 Calvin Steinbach. PolyForm Noncommercial License 1.0.0, siehe `LICENSE.md` im Repository:
+private und gemeinnützige Nutzung erlaubt, kommerzielle Nutzung nur mit Erlaubnis.
