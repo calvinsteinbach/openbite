@@ -149,7 +149,7 @@ let centered = null;
 const openMeals = new Set();
 // Vorgewählte Mahlzeit nach Uhrzeit: <10 Frühstück, <15 Mittagessen, <17 Snacks, sonst Abendessen
 const defaultMeal = () => { const h = new Date().getHours(); return h < 10 ? 'fr' : h < 15 ? 'mi' : h < 17 ? 'sn' : 'ab'; };
-// Tagesleiste: ganze Wochen (Mo–So), durchgehend scrollbar, rastet auf Wochen ein; lädt am Rand weitere Wochen nach
+// Tagesleiste: ganze Wochen (Mo bis So), durchgehend scrollbar, rastet auf Wochen ein; lädt am Rand weitere Wochen nach
 const monday = k => { const d = new Date(k + 'T12:00:00'); return shift(k, -((d.getDay() + 6) % 7)); };
 let stripFrom = null, stripTo = null, stripHtml = '';
 function stripRange() {
@@ -956,7 +956,7 @@ async function scanFrame() {
   let code = null;
   try {
     // Eingebauter Erkenner (falls vorhanden), sonst/zusätzlich ZXing. Ohne Google-Dienste (z. B. LineageOS) meldet der
-    // eingebaute Erkenner zwar Unterstützung, findet aber nie etwas – daher ZXing immer als zweiter Versuch.
+    // eingebaute Erkenner zwar Unterstützung, findet aber nie etwas. Daher ZXing immer als zweiter Versuch.
     if (detector) { try { const r = await detector.detect(v); code = r[0]?.rawValue || null; } catch { detector = false; } }
     if (!code) { const W = v.videoWidth, H = v.videoHeight; scanN++;
       code = scanN % 3 ? zxingDecode(v, W * .08, H * .28, W * .84, H * .44) : zxingDecode(v, 0, 0, W, H); } // jedes 3. Bild: ganzes Bild
@@ -1062,7 +1062,7 @@ document.addEventListener('input', e => { const id = e.target.id;
   if (id === 'q') { offResults = []; renderRes(); clearTimeout(blsT); const q = e.target.value.trim();
     if (q.length < 2) blsResults = []; else blsT = setTimeout(async () => { try { const r = await api('GET', '/api/bls/search?q=' + encodeURIComponent(q)); if ($('#q').value.trim() === q) { blsResults = r.items || []; renderRes(); } } catch {} }, 220); } if (id === 'aQty') upd();
   if (id === 'sKcal') sKcalManual = !!e.target.value;
-  if (id === 'sName' || id === 'sMin') { const f = findSport($('#sName').value); $('#sHint').textContent = f && sNorm(f[0]) !== sNorm($('#sName').value) ? `erkannt: ${f[0]}` : !f && $('#sName').value.trim().length > 2 ? 'unbekannt – kcal selbst eintragen' : '';
+  if (id === 'sName' || id === 'sMin') { const f = findSport($('#sName').value); $('#sHint').textContent = f && sNorm(f[0]) !== sNorm($('#sName').value) ? `erkannt: ${f[0]}` : !f && $('#sName').value.trim().length > 2 ? 'unbekannt, kcal selbst eintragen' : '';
     if (!sKcalManual) { const k = sportKcal($('#sName').value, +$('#sMin').value); $('#sKcal').value = k || ''; } }
 });
 document.addEventListener('change', e => {

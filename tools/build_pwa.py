@@ -1,9 +1,9 @@
-"""Baut die iPhone-Variante ohne Server (PWA) nach dist/pwa – für GitHub Pages.
-Wie die Android-App: alle Daten bleiben im Browser des Geräts (localStorage), Lebensmittel-Datenbank (BLS) ist dabei,
+"""Baut die PWA ohne Server (iPhone, Android, Browser) nach dist/pwa, für GitHub Pages.
+Alle Daten bleiben im Browser des Geräts (localStorage), Lebensmittel-Datenbank (BLS) ist dabei,
 Open Food Facts wird direkt vom Gerät abgefragt. Pfade sind relativ, damit die App auch unter /openbite/ läuft."""
 import json, os, re, shutil
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PUB, WEB, OUT = os.path.join(ROOT, 'public'), os.path.join(ROOT, 'android', 'web'), os.path.join(ROOT, 'dist', 'pwa')
+PUB, WEB, OUT = os.path.join(ROOT, 'public'), os.path.join(ROOT, 'pwa'), os.path.join(ROOT, 'dist', 'pwa')
 
 def main():
     if os.path.isdir(OUT): shutil.rmtree(OUT)

@@ -62,7 +62,7 @@ def main():
     html = re.sub(r'src="/icon-192\.png[^"]*"', f'src="{icon192}"', html)
     html = re.sub(r'src="/icon\.svg[^"]*"', f'src="{icon}"', html)
     html = re.sub(r'<script src="/accent\.js[^"]*"></script>', lambda m: '<script>' + open(os.path.join(PUB, 'accent.js'), encoding='utf-8').read() + '</script>', html)
-    html = html.replace('<title>OpenBite</title>', '<title>OpenBite – Design-Vorschau</title>')
+    html = html.replace('<title>OpenBite</title>', '<title>OpenBite: Design-Vorschau</title>')
     data = json.dumps({"store": sample_store(), "bls": bls_subset()}, ensure_ascii=False, separators=(',', ':'))
     scripts = ('<script>window.__OB_PREVIEW=' + data.replace('</', '<\\/') + ';</script>\n'
                '<script>\n' + backend + '\n</script>\n<script>\n' + app.replace('</script', '<\\/script') + '\n</script>')
