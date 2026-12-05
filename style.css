@@ -34,7 +34,7 @@ h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em;margin:0
 .glass{position:relative;isolation:isolate;background:var(--glass);-webkit-backdrop-filter:blur(5px) saturate(170%) brightness(1.03);backdrop-filter:blur(5px) saturate(170%) brightness(1.03);box-shadow:0 1px 3px var(--gs1),0 12px 32px -8px var(--gs2),inset .75px .75px .5px -.25px var(--hiA),inset -.5px -.5px .5px -.25px var(--hiB),inset 0 0 12px 0 var(--occ),inset 0 0 0 .5px light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08))}
 .glass::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:radial-gradient(140% 100% at 28% -30%,var(--sheen),transparent 55%),radial-gradient(90% 70% at 85% 135%,light-dark(rgba(255,255,255,.14),rgba(255,255,255,.04)),transparent 60%)}
 .glass::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:.5px;opacity:.7;background:linear-gradient(140deg,var(--rimA),var(--rimB) 28%,transparent 50%,var(--rimB) 72%,var(--rimA));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-html:not(.refr) .glass{background:var(--glass2)}
+.glass{background:var(--glass2)}
 .strip,.tabs{will-change:transform;transform:translateZ(0);-webkit-transform:translateZ(0);backface-visibility:hidden}
 
 /* Tagesleiste */
@@ -170,10 +170,7 @@ html:not(.refr) .glass{background:var(--glass2)}
 .tab.on{color:var(--acc)}
 .tabs{touch-action:none;user-select:none;-webkit-user-select:none}
 .lens{position:absolute!important;left:0;top:5px;height:calc(100% - 10px);border-radius:999px;pointer-events:none;z-index:2;transform-origin:center;will-change:transform;background:light-dark(rgba(120,120,128,.12),rgba(255,255,255,.1))!important}
-html:not(.refr) .lens{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:light-dark(rgba(120,120,128,.16),rgba(255,255,255,.14))!important}
-html.refr .lens{background:light-dark(rgba(255,255,255,.04),rgba(255,255,255,.04))!important}
-html.refr .glass{box-shadow:0 1px 3px var(--gs1),0 12px 32px -8px var(--gs2),inset 0 0 0 .5px light-dark(rgba(0,0,0,.08),rgba(255,255,255,.12))}
-html.refr .glass::before{opacity:.5}html.refr .glass::after{opacity:.45}
+.lens{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:light-dark(rgba(120,120,128,.16),rgba(255,255,255,.14))!important}
 .lens.glass{box-shadow:0 4px 14px -4px var(--gs2),inset 0 0 0 .5px light-dark(rgba(0,0,0,.06),rgba(255,255,255,.14))}
 
 /* Hinzufügen-Fenster */
@@ -218,18 +215,14 @@ html.refr .glass::before{opacity:.5}html.refr .glass::after{opacity:.45}
 #m-own .btn,#m-quick .btn{margin-top:20px}
 #m-quick .card{margin-top:0}
 
-/* Login */
-.login .btn{margin-top:12px}
 
 @media(prefers-reduced-motion:reduce){.arc{transition:none}.panel,.sheet{animation:none}}
 .rings.over #rK,.rings.over #rK+circle{stroke:var(--r)!important}
 .rings.over circle:first-child{stroke:var(--r)!important}
 .amtbox>small{display:block;font-size:13px;line-height:18px;margin-top:2px}
 
-.login .logo{display:block;width:76px;height:76px;margin:12px 0 18px;border-radius:var(--r-ctl);box-shadow:0 10px 30px -10px rgba(31,157,71,.6)}
 
 /* Neue Funktionen */
-.login .logo{box-shadow:0 10px 30px -12px rgba(0,0,0,.5)}
 .pillbtn.sm{height:30px;padding:0 12px;font-size:13px}
 .pillbtn.grey{background:var(--fill);color:var(--ink)}
 .nrow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:12px;align-items:center;min-height:46px;padding:10px 16px;position:relative}
@@ -361,11 +354,6 @@ textarea{font:inherit;font-size:17px;line-height:22px;color:var(--ink);backgroun
 .rings .ringlogo circle{fill:var(--ink);stroke:none}
 .rings mask circle{fill:#000;stroke:none}
 
-/* Android-App (html.app) gegenüber Web-Version */
-html:not(.app) .apponly{display:none!important}
-html.app #logout{display:none}
-html.app:not(.camfallback) #cam{display:none}
-#scanBtn{margin:0 0 4px}
 
 /* Tippflächen mindestens 44 × 44 pt, ohne die Optik zu ändern */
 .plus,.iconbtn,.star,.x,.pillbtn,.linkbtn,.flame{position:relative}
@@ -406,7 +394,7 @@ html.hd #ttl{font-size:30px;line-height:36px;letter-spacing:-.01em}
 .pill{background:var(--tint);color:var(--g-t)}
 .pillbtn{background:var(--tint);color:var(--g-t)}
 .tab.on{color:var(--g-t)}
-html:not(.refr) .lens{background:var(--tint)!important}
+.lens{background:var(--tint)!important}
 .btn{border-radius:var(--r-ctl);box-shadow:none}.btn.stop{background:var(--o);box-shadow:none}
 .btn.stop{background:light-dark(#c93400,#ff9f0a);color:light-dark(#fff,#000)}
 .amtbox{box-shadow:inset 0 0 0 2px var(--g)}
@@ -569,7 +557,7 @@ details.disc.in>summary .sq+span{flex:1}
 .strip::after{display:none}
 .strip .scroller{border-radius:0}
 /* Tagesleiste: kein Kasten, weicher Übergang nach oben und unten (Unschärfe blendet aus) */
-.strip,html:not(.refr) .strip,html.refr .strip{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+.strip{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
 .strip::before{content:'';position:absolute;inset:-16px 0;z-index:-1;border-radius:0;opacity:1;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 16px,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to bottom,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
 /* Tagesleiste neu: Monat oben, je Tag ein kleiner Kalorienring um das Datum */
 .sthd{display:flex;align-items:center;justify-content:space-between;height:24px;padding:0 20px}
@@ -735,7 +723,6 @@ html.onb-open body{overflow:hidden}
 .onb .sh.small{margin-top:20px}
 .onb .btn.wide{margin-top:20px}
 #onbErr:empty{display:none}#onbErr{color:var(--r-t)}
-html.camfallback #scanBtn{display:none}
 /* Hinzufügen-Liste: Zeilen nicht doppelt polstern */
 ul.card.res>li:not(.head){padding:0!important;min-height:0}
 ul.card.res>li.rrow{padding:0 16px 0 0!important}
@@ -769,7 +756,7 @@ html[data-accent=ozean]{--a:#1a6fe0;--ad:#3b8cff;--at:#0b4fa8;--atd:#a0c8ff;--al
 .swatch::after{content:'';position:absolute;inset:-6px}
 .swatch.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--sw)}
 .srow.accrow{cursor:default}
-/* (zurückgenommen: schwarzer Hintergrund – Calvin mag das Grau lieber) */
+/* (zurückgenommen: schwarzer Hintergrund, Calvin mag das Grau lieber) */
 /* Kein Tipp-Rahmen beim Antippen */
 button,a,label,summary,[role=button]{-webkit-tap-highlight-color:transparent}
 button:focus:not(:focus-visible),.drop:focus{outline:none}
