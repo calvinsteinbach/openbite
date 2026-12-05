@@ -58,5 +58,8 @@ Copyright © 2026 Calvin Steinbach. OpenBite ist quelloffen (source available) u
   Produkt einbauen oder mit Werbung oder Abo anbieten.
 - **Kommerzielle Lizenz:** auf Anfrage bei Calvin Steinbach.
 
+Beiträge per Pull Request sind willkommen und setzen die Zustimmung zum [Contributor License Agreement](CLA.md)
+voraus, siehe [CONTRIBUTING.md](CONTRIBUTING.md).
+
 Die Lizenz gilt für den Code von OpenBite. Für die eingebundenen Daten und Bibliotheken gelten deren eigene Lizenzen
 (siehe „Quellen und Lizenzen“).
