@@ -1,3 +1,5 @@
+<img width="1280" height="640" alt="OpenBite Social Preview" src="https://github.com/user-attachments/assets/4dab6581-ae60-48be-9dce-6e120a3d0ee3" />
+
 # OpenBite
 
 **track calories. not subscriptions.** Kalorientracker ohne Werbung, ohne Abo, ohne Konto.
