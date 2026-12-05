@@ -46,3 +46,17 @@ spielt die Sicherung im neuen OpenBite über **Sicherung importieren** wieder ei
 - Barcode-Lesen: ZXing (Apache-Lizenz 2.0).
 
 Die App ersetzt keine ärztliche oder Ernährungsberatung.
+
+## Lizenz
+
+Copyright © 2026 Calvin Steinbach. OpenBite ist quelloffen (source available) und steht unter der
+[PolyForm Noncommercial License 1.0.0](LICENSE.md).
+
+- **Erlaubt:** private Nutzung, Lernen, Hobbyprojekte und Nutzung durch gemeinnützige Organisationen, Schulen und Behörden,
+  jeweils auch mit eigenen Änderungen.
+- **Nicht erlaubt:** jede kommerzielle Nutzung, zum Beispiel die App oder Teile davon verkaufen, in ein kostenpflichtiges
+  Produkt einbauen oder mit Werbung oder Abo anbieten.
+- **Kommerzielle Lizenz:** auf Anfrage bei Calvin Steinbach.
+
+Die Lizenz gilt für den Code von OpenBite. Für die eingebundenen Daten und Bibliotheken gelten deren eigene Lizenzen
+(siehe „Quellen und Lizenzen“).
