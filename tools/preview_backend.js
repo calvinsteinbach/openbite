@@ -2,7 +2,6 @@
 // OpenBite-Design-Vorschau: ersetzt den Server durch einen Speicher im Browser (nur für diese Seite).
 // Kein Netz: Open Food Facts und Barcode sind abgeschaltet. Lebensmittel: Auszug aus dem BLS 4.0 (MRI, CC BY 4.0).
 (() => {
-  window.OB_APP = true; // kein Service Worker, keine Lichtbrechung (wie in der App)
   const D = window.__OB_PREVIEW; // Beispieldaten + BLS-Auszug, vom Bauskript eingesetzt
   // Beispieldaten relativ zu heute: "@-3" = vor 3 Tagen, "@ms-1000" = vor 1 s
   const day = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv-SE'); };
@@ -25,7 +24,6 @@
   const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json' } });
   async function api(u, opt) {
     const p = u.pathname, m = (opt && opt.method || 'GET').toUpperCase(), body = () => opt && opt.body ? JSON.parse(opt.body) : {};
-    if (p === '/api/login' || p === '/api/logout') return json({ ok: true });
     if (p === '/api/profile') { if (m === 'PUT') { store.set('profile', body()); return json({ ok: true }); } return json(store.get('profile') || {}); }
     let x = /^\/api\/day\/(\d{4}-\d{2}-\d{2})$/.exec(p);
     if (x) { if (m === 'PUT') { store.set('day-' + x[1], body()); return json({ ok: true }); } return json(store.get('day-' + x[1]) || {}); }
@@ -41,7 +39,6 @@
     if (s.startsWith('/api/')) return api(new URL(s, 'https://openbite.local'), opt);
     return real ? real(input, opt) : Promise.reject(new Error('offline'));
   };
-  window.obScan = () => Promise.resolve(''); // Vorschau: kein Scanner
   document.addEventListener('click', e => {
     const a = e.target.closest('#exportLink, #importBtn'); if (!a) return;
     e.preventDefault(); e.stopPropagation();

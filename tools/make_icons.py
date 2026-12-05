@@ -21,6 +21,4 @@ out = os.path.join(ROOT, 'dist', 'icons'); os.makedirs(out, exist_ok=True)
 open(os.path.join(out, 'full.svg'), 'w').write(svg('-40 -40 592 592', body(), '<rect x="-40" y="-40" width="592" height="592" fill="#fff"/>'))
 # Browser-Tab: weiß, abgerundet
 open(os.path.join(out, 'tab.svg'), 'w').write(svg('-40 -40 592 592', body(), '<rect x="-40" y="-40" width="592" height="592" rx="130" fill="#fff"/>'))
-# Android-Vordergrund: transparent, Donut im sicheren Bereich (66/108)
-open(os.path.join(out, 'fg.svg'), 'w').write(svg('-68 -68 648 648', body()))
 print('ok')
