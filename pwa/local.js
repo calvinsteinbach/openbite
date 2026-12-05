@@ -1,9 +1,9 @@
 'use strict';
-// OpenBite ohne Server (PWA): Hier läuft alles, was in der Server-Variante der Server erledigt.
+// OpenBite ohne Server (PWA): Hier läuft alles lokal im Browser.
 // Die Oberfläche (app.js) ruft weiterhin /api/... auf; diese Anfragen werden abgefangen und lokal beantwortet.
-// - Profil und Tage: Dateien im privaten App-Speicher (über OpenBiteNative), nichts verlässt das Handy.
+// - Profil und Tage: im Speicher des Browsers (localStorage), nichts verlässt das Gerät.
 // - Lebensmittelsuche: Bundeslebensmittelschlüssel (bls.json) liegt in der App.
-// - Open Food Facts: Anfrage geht direkt vom Handy an OFF (nativ, wegen eigenem User-Agent).
+// - Open Food Facts: Anfrage geht direkt vom Gerät an OFF.
 (() => {
   window.OB_APP = true;
   document.documentElement.classList.add('app');
@@ -31,7 +31,7 @@
   // Barcode-Scanner (Google ML Kit). Ergebnis: Code, '' (abgebrochen) oder null (nicht verfügbar).
   window.obScan = () => !N || !N.scan ? Promise.resolve(null) : new Promise(res => { const id = ++seq; pending.set(id, r => res(r.status === 1 ? r.body : r.status === 2 ? '' : null)); N.scan(id); });
 
-  // ---------- Open Food Facts (wie server.js) ----------
+  // ---------- Open Food Facts ----------
   const OFF = 'https://world.openfoodfacts.org', OFF_SEARCH = 'https://search.openfoodfacts.org/search';
   const buckets = { product: [], search: [] };
   function allow(kind, max) { const now = Date.now(); buckets[kind] = buckets[kind].filter(t => now - t < 60e3); if (buckets[kind].length >= max) return false; buckets[kind].push(now); return true; }
@@ -104,7 +104,7 @@
     cacheSet(key, v); return v;
   }
 
-  // ---------- Bundeslebensmittelschlüssel (wie server.js) ----------
+  // ---------- Bundeslebensmittelschlüssel ----------
   let BLS = null, BLSIDX = null;
   async function loadBls() {
     if (BLS) return;
