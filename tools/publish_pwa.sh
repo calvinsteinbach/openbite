@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Veröffentlicht die iPhone-Variante (PWA) auf GitHub Pages: baut dist/pwa und schiebt es auf den Branch gh-pages.
+# Veröffentlicht die PWA auf GitHub Pages: baut dist/pwa und schiebt es auf den Branch gh-pages.
 # Aufruf: tools/publish_pwa.sh   (vorher Änderungen in main committen und pushen)
 set -euo pipefail
 cd "$(dirname "$0")/.."

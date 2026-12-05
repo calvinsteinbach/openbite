@@ -5,13 +5,15 @@ Von Calvin Steinbach.
 
 **https://calvinsteinbach.github.io/openbite/**
 
-## Für iPhone und jeden Browser
+## Installieren
 
-1. Link in **Safari** öffnen.
-2. Teilen-Symbol → **„Zum Home-Bildschirm“**.
-3. OpenBite vom Home-Bildschirm starten und die Einrichtung durchgehen.
+OpenBite ist eine Web-App (PWA). Kein App Store, keine Anmeldung.
 
-Kein App Store, keine Anmeldung.
+**iPhone:** Link in **Safari** öffnen, Teilen-Symbol → **„Zum Home-Bildschirm“**.
+
+**Android:** Link in **Chrome** öffnen, Menü (drei Punkte) → **„Zum Startbildschirm hinzufügen“** oder **„App installieren“**.
+
+Danach OpenBite vom Startbildschirm öffnen und die Einrichtung durchgehen.
 
 **Datenschutz:** Alle Einträge bleiben **nur auf deinem Gerät** im Speicher der App. Es gibt keinen Server, kein Konto
 und keine Werbung. Auch der Entwickler sieht nichts. Ins Internet geht nur die Produktsuche: Barcode-Nummern und
@@ -41,10 +43,10 @@ Bundeslebensmittelschlüssel, so the app is in German for now. Free for personal
 
 | Ordner | Inhalt |
 |---|---|
-| `public/` | Die App (HTML, CSS, JS), gemeinsame Oberfläche für alle Varianten |
-| `android/` | Android-App (WebView); `android/web/local.js` ersetzt den Server durch lokalen Speicher |
-| `tools/build_pwa.py` | Baut die iPhone- und Browser-Variante ohne Server → Branch `gh-pages` |
-| `tools/build_apk.sh` | Baut die signierte Android-APK |
+| `public/` | Die App (HTML, CSS, JS), gemeinsame Oberfläche für PWA und Server-Variante |
+| `pwa/` | `local.js` ersetzt in der PWA den Server durch lokalen Speicher, dazu der Barcode-Leser ZXing |
+| `tools/build_pwa.py` | Baut die PWA ohne Server nach `dist/pwa` |
+| `tools/publish_pwa.sh` | Baut die PWA und veröffentlicht sie auf dem Branch `gh-pages` |
 | `server.js` | Optionale Server-Variante (Node.js + SQLite, ein Passwort) für den eigenen VPS |
 | `mcp/` (Branch `mcp`) | MCP-Server, damit KI-Assistenten das Tagebuch der Server-Variante lesen und füllen können |
 

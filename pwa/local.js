@@ -1,5 +1,5 @@
 'use strict';
-// OpenBite als Android-App: Hier läuft alles, was in der Web-Version der Server erledigt.
+// OpenBite ohne Server (PWA): Hier läuft alles, was in der Server-Variante der Server erledigt.
 // Die Oberfläche (app.js) ruft weiterhin /api/... auf; diese Anfragen werden abgefangen und lokal beantwortet.
 // - Profil und Tage: Dateien im privaten App-Speicher (über OpenBiteNative), nichts verlässt das Handy.
 // - Lebensmittelsuche: Bundeslebensmittelschlüssel (bls.json) liegt in der App.
