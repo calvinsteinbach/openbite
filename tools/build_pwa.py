@@ -17,7 +17,7 @@ def main():
     assert tag in html, 'zxing-Skript nicht gefunden'
     html = html.replace(tag, '<script src="./local.js"></script>\n' + tag + '\n<script src="./pwa.js" defer></script>', 1)
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(html)
-    for f in ('app.js', 'style.css', 'accent.js', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'):
+    for f in ('app.js', 'style.css', 'accent.js', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'og.png'):
         shutil.copy(os.path.join(PUB, f), OUT)
     shutil.copy(os.path.join(WEB, 'local.js'), OUT)
     shutil.copy(os.path.join(WEB, 'vendor', 'zxing.min.js'), os.path.join(OUT, 'vendor'))
