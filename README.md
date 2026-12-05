@@ -48,8 +48,6 @@ Bundeslebensmittelschlüssel, so the app is in German for now. Free for personal
 | `tools/build_pwa.py` | Baut die PWA ohne Server nach `dist/pwa` |
 | `tools/publish_pwa.sh` | Baut die PWA und veröffentlicht sie auf dem Branch `gh-pages` |
 | `server.js` | Optionale Server-Variante (Node.js + SQLite, ein Passwort) für den eigenen VPS |
-| `mcp/` (Branch `mcp`) | MCP-Server, damit KI-Assistenten das Tagebuch der Server-Variante lesen und füllen können |
-
 ## Quellen und Lizenzen
 
 - Nährwerte der Grundnahrungsmittel: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS) 4.0,
