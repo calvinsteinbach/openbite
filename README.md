@@ -47,7 +47,7 @@ Bundeslebensmittelschlüssel, so the app is in German for now. Free for personal
 | `pwa/` | `local.js` speichert alles im Browser des Geräts, dazu der Barcode-Leser ZXing |
 | `bls/` | Lebensmittel-Datenbank (Bundeslebensmittelschlüssel) |
 | `tools/build_pwa.py` | Baut die PWA nach `dist/pwa` |
-| `tools/publish_pwa.sh` | Baut die PWA und veröffentlicht sie auf dem Branch `gh-pages` |
+| `.github/workflows/pwa.yml` | Baut die PWA bei jedem Push auf `main` und veröffentlicht sie auf dem Branch `gh-pages` |
 ## Quellen und Lizenzen
 
 - Nährwerte der Grundnahrungsmittel: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS) 4.0,
