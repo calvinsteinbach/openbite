@@ -51,7 +51,7 @@ let P = Object.assign({}, DEF);
 const tk = () => new Date().toLocaleDateString('sv-SE');
 const shift = (k, n) => { const d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv-SE'); };
 let cur = tk(), tab = 'diary', picked = null, offResults = [], blsResults = [], newEan = '';
-// BLS-Werte der Grundnahrungsmittel (vom Server, im Gerät zwischengespeichert)
+// BLS-Werte der Grundnahrungsmittel (aus bls.json, im Gerät zwischengespeichert)
 const BLSV = {};
 const blsVals = x => ({ k: x.k, p: x.p, c: x.c, f: x.f, s: x.s, fb: x.fb, sf: x.sf, na: x.na, mi: x.mi });
 function applyBls(items) { for (const x of items) BLSV[x.code] = blsVals(x); for (const f of FOODS) if (f.code && BLSV[f.code]) Object.assign(f, BLSV[f.code]); }
@@ -63,11 +63,10 @@ const lsGet = k => { try { let v = LSC.get(k); if (v === undefined) { v = localS
 const lsSet = (k, v) => { const j = JSON.stringify(v); LSC.set(k, j); try { localStorage.setItem('teller:' + k, j); } catch {} };
 const setSync = t => { $('#sync').textContent = t === 'Gespeichert' ? '' : t; };
 
-// ---------- Server ----------
+// ---------- Speicher-API (beantwortet pwa/local.js) ----------
 async function api(method, url, body) {
-  const r = await fetch(url, { method, credentials: 'same-origin',
+  const r = await fetch(url, { method,
     headers: body !== undefined ? { 'Content-Type': 'application/json' } : {}, body: body !== undefined ? JSON.stringify(body) : undefined });
-  if (r.status === 401) { showLogin(); throw new Error('login'); }
   if (!r.ok) throw new Error('http ' + r.status);
   return r.json();
 }
@@ -83,7 +82,7 @@ async function flush(key) {
   try { await api('PUT', url, v); if (!Object.keys(pending).length) setSync('Gespeichert'); }
   catch (e) {
     ok = false;
-    if (e.message !== 'login') { setSync('Offline, wird nachgeholt'); if (!pending[key]) pending[key] = { url, v }; clearTimeout(timers[key]); timers[key] = setTimeout(() => flush(key), 15000); }
+    setSync('Offline, wird nachgeholt'); if (!pending[key]) pending[key] = { url, v }; clearTimeout(timers[key]); timers[key] = setTimeout(() => flush(key), 15000);
   }
   busy[key] = false; if (ok && pending[key]) flush(key);
 }
@@ -440,7 +439,6 @@ function show(t) {
   placeLens(); // Linse sofort losfedern lassen
   if (t === 'diary') { centered = null; renderDiary(); } if (t === 'fast') tickFast(); if (t === 'prog') renderProg(); if (t === 'prof') renderProf();
   scrollTo(0, 0);
-  if (REFR) requestAnimationFrame(() => { glassify(); placeLens(); });
 }
 
 // ---------- Sportarten (MET-Werte nach dem Compendium of Physical Activities) ----------
@@ -715,47 +713,7 @@ window.obToast = msg => toast(msg);
 function toast(msg, undo) { const t = $('#toast'); t.textContent = msg;
   if (undo) { const b = document.createElement('button'); b.className = 'undo'; b.textContent = 'Rückgängig'; b.onclick = () => { undo(); t.hidden = true; }; t.append(b); } t.hidden = false; t.classList.remove('go'); void t.offsetWidth; t.classList.add('go'); clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, undo ? 5500 : 3600); }
 
-// ---------- Glas (Lichtbrechung nur in Chrome, sonst Unschärfe) und Tab-Linse ----------
-// In der Android-App (window.OB_APP) ohne Lichtbrechung: in der WebView verzerrte sie Text.
-const REFR = (() => { const u = navigator.userAgent; return !window.OB_APP && !!window.chrome && /Chrome\//.test(u) && !/CriOS|FxiOS|EdgiOS|Firefox/.test(u); })();
-if (REFR) document.documentElement.classList.add('refr');
-const NS = 'http://www.w3.org/2000/svg', FM = {}; let defs = null;
-function sq(x) { return Math.pow(1 - Math.pow(1 - x, 4), .25); }
-function prof(b, H, T) { const N = 128, o = new Float32Array(N); for (let i = 0; i < N; i++) { const x = i / (N - 1), e = .001, a = Math.max(0, x - e), c = Math.min(1, x + e), sl = (sq(c) - sq(a)) / (c - a) * H / b, t1 = Math.atan(sl), t2 = Math.asin(Math.sin(t1) / 1.5); o[i] = (T + H * sq(x)) * Math.tan(t1 - t2); } return o; }
-function maps(w, h, r, b, zoom) {
-  const k = .5, cw = Math.max(2, Math.ceil(w * k)), ch = Math.max(2, Math.ceil(h * k)), P2 = prof(b, b * .9, b * .45), hw = w / 2, hh = h / 2, V = new Float32Array(cw * ch * 2), S = new Float32Array(cw * ch); let mx = .001; const lx = -.5, ly = -.866;
-  for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
-    const px = (x + .5) / k - hw, py = (y + .5) / k - hh, qx = Math.abs(px) - (hw - r), qy = Math.abs(py) - (hh - r); let sd, nx, ny;
-    if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy); sd = l - r; nx = qx / l * Math.sign(px); ny = qy / l * Math.sign(py); } else if (qx > qy) { sd = qx - r; nx = Math.sign(px); ny = 0; } else { sd = qy - r; nx = 0; ny = Math.sign(py); }
-    const d = -sd, j = y * cw + x; let vx = 0, vy = 0;
-    if (d >= 0 && d < b) { const u = d / b, m = P2[Math.min(127, Math.round(u * 127))]; vx = -nx * m; vy = -ny * m; const tilt = 1 - sq(u), dl = Math.abs(nx * lx + ny * ly); S[j] = Math.min(1, Math.pow(tilt, 1.6) * (.3 + .7 * Math.pow(dl, 2.2))); }
-    if (zoom && d >= 0) { vx -= px * zoom; vy -= py * zoom; }
-    V[j * 2] = vx; V[j * 2 + 1] = vy; mx = Math.max(mx, Math.abs(vx), Math.abs(vy));
-  }
-  const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const cx = cv.getContext('2d'), im = cx.createImageData(cw, ch), sp = cx.createImageData(cw, ch);
-  for (let j = 0; j < cw * ch; j++) { const i = j * 4; im.data[i] = 128 + V[j * 2] / mx * 127; im.data[i + 1] = 128 + V[j * 2 + 1] / mx * 127; im.data[i + 2] = 128; im.data[i + 3] = 255; sp.data[i] = sp.data[i + 1] = sp.data[i + 2] = 255; sp.data[i + 3] = S[j] * 235; }
-  cx.putImageData(im, 0, 0); const dm = cv.toDataURL(); cx.clearRect(0, 0, cw, ch); cx.putImageData(sp, 0, 0); return { dm, sp: cv.toDataURL(), scale: 2 * mx };
-}
-function fe(tag, at, p) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); p.appendChild(e); return e; }
-function glassify() {
-  if (!REFR) return;
-  if (!defs) { const s = document.createElementNS(NS, 'svg'); s.setAttribute('width', '0'); s.setAttribute('height', '0'); s.setAttribute('aria-hidden', 'true'); s.style.position = 'absolute'; defs = document.createElementNS(NS, 'defs'); s.appendChild(defs); document.body.appendChild(s); }
-  for (const el of document.querySelectorAll('.glass')) {
-    const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight); if (!w || !h) continue;
-    const lz = el.classList.contains('lens'), r = Math.min(w / 2, h / 2), b = Math.min(lz ? 16 : 22, h / 2.2), id = (lz ? 'lz' : 'lg') + w + 'x' + h;
-    if (!FM[id]) {
-      const M = maps(w, h, r, b, lz ? .14 : 0), f = fe('filter', { id, x: 0, y: 0, width: w, height: h, filterUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' }, defs);
-      fe('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: lz ? .3 : .8, result: 'bl' }, f); fe('feImage', { href: M.dm, x: 0, y: 0, width: w, height: h, preserveAspectRatio: 'none', result: 'm' }, f);
-      const MX = ['1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0', '0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0', '0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0'];
-      [1, 1.035, 1.07].forEach((q, j) => { fe('feDisplacementMap', { in: 'bl', in2: 'm', scale: (M.scale * q).toFixed(2), xChannelSelector: 'R', yChannelSelector: 'G', result: 'd' + j }, f); fe('feColorMatrix', { in: 'd' + j, type: 'matrix', values: MX[j], result: 'c' + j }, f); });
-      fe('feComposite', { in: 'c0', in2: 'c1', operator: 'arithmetic', k1: 0, k2: 1, k3: 1, k4: 0, result: 'c01' }, f); fe('feComposite', { in: 'c01', in2: 'c2', operator: 'arithmetic', k1: 0, k2: 1, k3: 1, k4: 0, result: 'rf' }, f);
-      fe('feImage', { href: M.sp, x: 0, y: 0, width: w, height: h, preserveAspectRatio: 'none', result: 'sp' }, f); fe('feBlend', { in: 'sp', in2: 'rf', mode: 'screen' }, f); FM[id] = 1;
-    }
-    const bf = `url(#${id}) saturate(165%) brightness(1.04)`;
-    if (lz) { el.dataset.bf = bf; const f = (dragging || anim) ? bf : 'none'; el.dataset.cur = f; el.style.backdropFilter = el.style.webkitBackdropFilter = f; }
-    else { el.style.backdropFilter = bf; el.style.webkitBackdropFilter = bf; }
-  }
-}
+// ---------- Tab-Linse ----------
 let lensSnap = 0, lensX = null, lensV = 0, lensT = 0, lensS = 0, anim = false, dragging = false, dragMoved = false, dsx = 0;
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
 function lensApply() {
@@ -802,7 +760,7 @@ function dMove(x) {
   tb.addEventListener('touchmove', e => { if (dragging && e.touches.length === 1 && dMove(e.touches[0].clientX)) e.preventDefault(); }, { passive: false });
   tb.addEventListener('touchend', e => { if (dragging) { const m = dragMoved; endDrag(); if (m) e.preventDefault(); } }, { passive: false });
   tb.addEventListener('touchcancel', () => endDrag());
-  let gt = 0; new ResizeObserver(() => { clearTimeout(gt); gt = setTimeout(() => { glassify(); placeLens(); }, 120); }).observe(document.body);
+  let gt = 0; new ResizeObserver(() => { clearTimeout(gt); gt = setTimeout(placeLens, 120); }).observe(document.body);
 }
 
 // ---------- Hinzufügen ----------
@@ -923,13 +881,6 @@ function zxingDecode(src, sx, sy, sw, sh) {
 }
 let camToken = 0;
 async function startCam() {
-  // Android-App: Google-Scanner (ML Kit) statt Kamera in der Oberfläche
-  if (window.OB_APP && window.obScan) {
-    $('#bcMsg').textContent = 'Scanner öffnet …';
-    const c = await window.obScan();
-    if (c === null) { document.documentElement.classList.add('camfallback'); } // Scanner nicht verfügbar: Kamera in der Oberfläche
-    else { if (c) { $('#bcCode').value = normEan(c); lookup(c); } else $('#bcMsg').textContent = 'Kein Barcode gescannt. Tippe auf „Barcode scannen“ oder gib die Nummer ein.'; return; }
-  }
   const my = ++camToken;
   $('#bcMsg').textContent = 'Kamera startet…'; lastCode = '';
   if (!navigator.mediaDevices?.getUserMedia) { $('#bcMsg').textContent = 'Live-Kamera geht hier nicht. Nutze das Foto oder tipp die Nummer ein.'; return; }
@@ -1045,7 +996,6 @@ document.addEventListener('click', e => {
   else if (b.id === 'pEdit') { setTimeout(() => $('#bodyCard').scrollIntoView({ block: 'center', behavior: 'smooth' }), 60); }
   else if (ds.qa) { const [l, i] = ds.qa.split(':'), f = lists[l] && lists[l][+i]; if (f && f.k !== null) { pick(f); addPicked(true); } else if (f) pickOffByEan(f); }
   else if (b.id === 'shClose') closeSheet();
-  else if (b.id === 'logout') { api('POST', '/api/logout', {}).finally(showLogin); }
   else if (b.id === 'dPrev' || b.id === 'dNext') { cur = shift(cur, b.id === 'dPrev' ? -1 : 1); renderDiary(); ensureDay(cur).then(renderDiary); }
   else if (b.id === 'fBtn') {
     if (P.fastStart) { P.fastLog = [...(P.fastLog || []), { start: P.fastStart, end: Date.now(), h: +P.fastH }].slice(-30); P.fastStart = null; }
@@ -1106,11 +1056,6 @@ $('#m-own').addEventListener('submit', e => { e.preventDefault();
 $('#m-quick').addEventListener('submit', e => { e.preventDefault();
   addEntry({ name: $('#kName').value.trim().slice(0, 60) || 'Schnelleintrag', amt: '', kcal: +$('#kK').value || 0, p: +$('#kP').value || 0, c: +$('#kC').value || 0, f: +$('#kF').value || 0 });
   e.target.reset(); closeSheet(); });
-$('#loginForm').addEventListener('submit', async e => { e.preventDefault(); $('#loginErr').textContent = '';
-  try { const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('#pw').value }) });
-    if (!r.ok) { const j = await r.json().catch(() => ({})); $('#loginErr').textContent = j.error || 'Anmeldung fehlgeschlagen.'; return; }
-    $('#pw').value = ''; boot();
-  } catch { $('#loginErr').textContent = 'Server nicht erreichbar.'; } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && cur !== tk() && tab === 'diary') { cur = tk(); centered = null; ensureDay(cur).then(renderDiary); } });
 
 // ---------- Start ----------
@@ -1122,7 +1067,6 @@ function hideSplash() {
   setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.remove(), 450); }, wait);
 }
 setTimeout(hideSplash, 6000);
-function showLogin() { hideSplash(); stopCam(); $('#appView').hidden = true; $('#tabs').hidden = true; $('#sheet').hidden = true; $('#loginView').hidden = false; }
 async function boot() {
   P = Object.assign({}, DEF, lsGet('profile') || {});
   let fresh = false;
@@ -1131,11 +1075,11 @@ async function boot() {
     fresh = !Object.keys(pr).length && !lsGet('profile');
     if (Object.keys(pr).length) { P = Object.assign({}, DEF, pr); lsSet('profile', P); } else if (lsGet('profile')) saveP();
     await ensureDay(cur); setSync('Gespeichert');
-  } catch (e) { if (e.message === 'login') return; setSync('Offline'); }
+  } catch { setSync('Offline'); }
   applyAccent(P.accent || (() => { try { return localStorage.getItem('teller:accent'); } catch { return null; } })() || 'indigo');
   // Erst rendern, wenn die Startanimation ruhig steht (sonst ruckelt sie), danach Hintergrundarbeit
   if (document.getElementById('splash')) await new Promise(r => setTimeout(r, Math.max(0, 1950 - (performance.now() - T0))));
-  $('#loginView').hidden = true; $('#appView').hidden = false; $('#tabs').hidden = false;
+  $('#appView').hidden = false; $('#tabs').hidden = false;
   $('#mDate').value = tk();
   try { show(tab); } finally { hideSplash(); }
   if (fresh) showOnb();
@@ -1152,7 +1096,6 @@ async function boot() {
 // Kein Zoomen per Geste (Safari ignoriert user-scalable=no)
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('gesturechange', e => e.preventDefault());
-if ('serviceWorker' in navigator && !window.OB_APP) navigator.serviceWorker.register('/sw.js').catch(() => {});
 boot();
 
 // ===== Bildschirm bleibt stehen =====

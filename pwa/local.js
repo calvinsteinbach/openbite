@@ -5,31 +5,15 @@
 // - Lebensmittelsuche: Bundeslebensmittelschlüssel (bls.json) liegt in der App.
 // - Open Food Facts: Anfrage geht direkt vom Gerät an OFF.
 (() => {
-  window.OB_APP = true;
-  document.documentElement.classList.add('app');
-  const N = window.OpenBiteNative;
-
   // ---------- Speicher ----------
-  // Ohne nativen Teil (nur zum Testen im Browser) wird localStorage benutzt.
-  const store = N ? {
-    get: k => { const v = N.get(k); return v ? JSON.parse(v) : null; },
-    set: (k, v) => N.set(k, JSON.stringify(v)),
-    keys: p => JSON.parse(N.keys(p) || '[]'),
-  } : {
+  const store = {
     get: k => { const v = localStorage.getItem('ob:' + k); return v ? JSON.parse(v) : null; },
     set: (k, v) => localStorage.setItem('ob:' + k, JSON.stringify(v)),
     keys: p => Object.keys(localStorage).filter(k => k.startsWith('ob:' + p)).map(k => k.slice(3)),
   };
 
   // ---------- Netz (nur Open Food Facts) ----------
-  const pending = new Map(); let seq = 0;
-  window.__obCb = (id, status, body) => { const p = pending.get(id); if (p) { pending.delete(id); p({ status, body }); } };
-  function httpGet(url) {
-    if (!N) return fetch(url).then(async r => ({ status: r.status, body: await r.text() })).catch(() => ({ status: 0, body: '' }));
-    return new Promise(res => { const id = ++seq; pending.set(id, res); N.httpGet(id, url); setTimeout(() => window.__obCb(id, 0, ''), 35000); });
-  }
-  // Barcode-Scanner (Google ML Kit). Ergebnis: Code, '' (abgebrochen) oder null (nicht verfügbar).
-  window.obScan = () => !N || !N.scan ? Promise.resolve(null) : new Promise(res => { const id = ++seq; pending.set(id, r => res(r.status === 1 ? r.body : r.status === 2 ? '' : null)); N.scan(id); });
+  const httpGet = url => fetch(url).then(async r => ({ status: r.status, body: await r.text() })).catch(() => ({ status: 0, body: '' }));
 
   // ---------- Open Food Facts ----------
   const OFF = 'https://world.openfoodfacts.org', OFF_SEARCH = 'https://search.openfoodfacts.org/search';
@@ -143,7 +127,6 @@
   async function api(url, opt) {
     const p = url.pathname, m = (opt && opt.method || 'GET').toUpperCase();
     const body = () => opt && opt.body ? JSON.parse(opt.body) : {};
-    if (p === '/api/login' || p === '/api/logout') return json({ ok: true });
     if (p === '/api/profile') { if (m === 'PUT') { store.set('profile', body()); return json({ ok: true }); } return json(store.get('profile') || {}); }
     let mt = /^\/api\/day\/(\d{4}-\d{2}-\d{2})$/.exec(p);
     if (mt) { if (m === 'PUT') { store.set('day-' + mt[1], body()); return json({ ok: true }); } return json(store.get('day-' + mt[1]) || {}); }
@@ -166,20 +149,18 @@
     return realFetch(input, opt);
   };
 
-  // ---------- Export / Import / Version in der Oberfläche ----------
+  // ---------- Export / Import in der Oberfläche ----------
   const say = t => { if (typeof window.obToast === 'function') window.obToast(t); else alert(t); };
   document.addEventListener('click', async e => {
     const a = e.target.closest('#exportLink, #importBtn'); if (!a) return;
     e.preventDefault(); e.stopPropagation();
     if (a.id === 'exportLink') {
       const name = `openbite-sicherung-${new Date().toLocaleDateString('sv-SE')}.json`, text = JSON.stringify(exportAll(), null, 1);
-      if (N && N.saveFile) say(N.saveFile(name, 'application/json', text));
-      else { // Browser/iPhone: Teilen-Menü („In Dateien sichern“) oder Download
-        const file = new File([text], name, { type: 'application/json' });
-        try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'OpenBite-Sicherung' }); return; } } catch (err) { if (err && err.name === 'AbortError') return; }
-        const a2 = document.createElement('a'); a2.href = URL.createObjectURL(file); a2.download = name; document.body.appendChild(a2); a2.click(); setTimeout(() => { URL.revokeObjectURL(a2.href); a2.remove(); }, 1000);
-        say('Sicherung gespeichert');
-      }
+      // Teilen-Menü („In Dateien sichern“), sonst Download
+      const file = new File([text], name, { type: 'application/json' });
+      try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'OpenBite-Sicherung' }); return; } } catch (err) { if (err && err.name === 'AbortError') return; }
+      const a2 = document.createElement('a'); a2.href = URL.createObjectURL(file); a2.download = name; document.body.appendChild(a2); a2.click(); setTimeout(() => { URL.revokeObjectURL(a2.href); a2.remove(); }, 1000);
+      say('Sicherung gespeichert');
     } else {
       const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/json,.json,*/*';
       inp.onchange = async () => {
@@ -195,7 +176,4 @@
       inp.click();
     }
   }, true);
-  document.addEventListener('DOMContentLoaded', () => {
-    const v = N && N.version ? N.version() : ''; const el = document.getElementById('appVer'); if (el && v) el.textContent = 'Version ' + v;
-  });
 })();
