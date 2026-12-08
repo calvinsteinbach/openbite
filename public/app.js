@@ -50,7 +50,7 @@ const nsBadge = g => g ? `<span class="ns ns-${g}" title="Nutri-Score ${g.toUppe
 let P = Object.assign({}, DEF);
 const tk = () => new Date().toLocaleDateString('sv-SE');
 const shift = (k, n) => { const d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv-SE'); };
-let cur = tk(), tab = 'diary', picked = null, offResults = [], blsResults = [], newEan = '';
+let cur = tk(), tab = 'diary', picked = null, offResults = [], blsResults = [];
 // BLS-Werte der Grundnahrungsmittel (aus bls.json, im Gerät zwischengespeichert)
 const BLSV = {};
 const blsVals = x => ({ k: x.k, p: x.p, c: x.c, f: x.f, s: x.s, fb: x.fb, sf: x.sf, na: x.na, mi: x.mi });
@@ -136,7 +136,6 @@ function setQty(e, n) {
   e.q = n; if (n === 1) { delete e.q; delete e.b; }
 }
 const XSVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
-const PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const DROP = '<svg viewBox="0 0 18 24" aria-hidden="true"><path d="M9 1.8C9 1.8 2.2 9.8 2.2 15.2a6.8 6.8 0 0013.6 0C15.8 9.8 9 1.8 9 1.8z"/></svg>';
 function setRing(el, frac) {
   const c = 2 * Math.PI * +el.getAttribute('r');
@@ -549,9 +548,8 @@ function setNut() {
   $('#nutNote').hidden = !nutOpen || !$('#nutNote').textContent;
 }
 // Fortschritt: Körper | Statistik | Erfolge
-let pg = 'koerper';
 function setPg(p) {
-  pg = p; document.querySelectorAll('#pgSeg button').forEach(b => { b.classList.toggle('on', b.dataset.pg === p); b.setAttribute('aria-selected', b.dataset.pg === p); });
+  document.querySelectorAll('#pgSeg button').forEach(b => { b.classList.toggle('on', b.dataset.pg === p); b.setAttribute('aria-selected', b.dataset.pg === p); });
   document.querySelectorAll('[data-pgv]').forEach(v => { v.hidden = v.dataset.pgv !== p; });
   if (p === 'koerper') requestAnimationFrame(drawChart);
 }
@@ -936,7 +934,7 @@ async function lookup(raw) {
     if (r.found) { pick(offFood(r.product)); return; }
     if (r.error === 'rate') { $('#bcMsg').textContent = 'Kurz warten, Abfragelimit erreicht. Gleich nochmal versuchen.'; return; }
     if (r.error) throw new Error('off');
-    newEan = c; setOwnEan(c);
+    setOwnEan(c);
     $('#oEanTxt').textContent = r.incomplete ? `Barcode ${c} kennt Open Food Facts, aber ohne Nährwerte. Trag sie einmal von der Packung ein.` : `Barcode ${c} gibt es bei Open Food Facts noch nicht. Trag die Werte einmal von der Packung ein, danach erkennt die App es sofort.`;
     mode('own'); $('#oName').focus({ preventScroll: true });
   } catch { $('#bcMsg').textContent = 'Open Food Facts nicht erreichbar. Versuch es gleich nochmal oder leg das Produkt unter „Eigenes“ an.'; }
@@ -1058,47 +1056,7 @@ $('#m-quick').addEventListener('submit', e => { e.preventDefault();
   e.target.reset(); closeSheet(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && cur !== tk() && tab === 'diary') { cur = tk(); centered = null; ensureDay(cur).then(renderDiary); } });
 
-// ---------- Start ----------
-// Startanimation ausblenden, sobald die App bereit ist (mindestens bis der Biss zu sehen war)
-const T0 = performance.now();
-function hideSplash() {
-  const sp = document.getElementById('splash'); if (!sp || sp.dataset.out) return; sp.dataset.out = 1;
-  const wait = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : Math.max(0, 3000 - (performance.now() - T0));
-  setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.remove(), 450); }, wait);
-}
-setTimeout(hideSplash, 6000);
-async function boot() {
-  P = Object.assign({}, DEF, lsGet('profile') || {});
-  let fresh = false;
-  try {
-    const pr = await api('GET', '/api/profile');
-    fresh = !Object.keys(pr).length && !lsGet('profile');
-    if (Object.keys(pr).length) { P = Object.assign({}, DEF, pr); lsSet('profile', P); } else if (lsGet('profile')) saveP();
-    await ensureDay(cur); setSync('Gespeichert');
-  } catch { setSync('Offline'); }
-  applyAccent(P.accent || (() => { try { return localStorage.getItem('teller:accent'); } catch { return null; } })() || 'indigo');
-  // Erst rendern, wenn die Startanimation ruhig steht (sonst ruckelt sie), danach Hintergrundarbeit
-  if (document.getElementById('splash')) await new Promise(r => setTimeout(r, Math.max(0, 1950 - (performance.now() - T0))));
-  $('#appView').hidden = false; $('#tabs').hidden = false;
-  $('#mDate').value = tk();
-  try { show(tab); } finally { hideSplash(); }
-  if (fresh) showOnb();
-  if (document.getElementById('splash')) await new Promise(r => setTimeout(r, Math.max(0, 3500 - (performance.now() - T0))));
-  const t = tk();
-  const cached = lsGet('bls-base'); if (cached) applyBls(cached);
-  api('GET', '/api/bls/codes?c=' + FOODS.filter(f => f.code).map(f => f.code).join(',')).then(r => { applyBls(r.items || []); lsSet('bls-base', r.items || []); }).catch(() => {});
-  $('#sportList').innerHTML = SPORTS.map(s => `<option value="${s[0]}"></option>`).join('');
-  api('GET', `/api/days?from=${shift(t, -366)}&to=${shift(t, 3)}`).then(all => {
-    for (const [k, v] of Object.entries(all)) if (!pending['day-' + k] && k !== cur) { days[k] = Object.assign(emptyDay(), v); if (k >= shift(t, -30)) lsSet('day-' + k, days[k]); loaded.add(k); }
-    if (tab === 'diary') renderDiary();
-  }).catch(() => {});
-}
-// Kein Zoomen per Geste (Safari ignoriert user-scalable=no)
-document.addEventListener('gesturestart', e => e.preventDefault());
-document.addEventListener('gesturechange', e => e.preventDefault());
-boot();
-
-// ===== Bildschirm bleibt stehen =====
+// ---------- Bildschirm bleibt stehen ----------
 // Element innerhalb eines Fensters sichtbar machen, ohne die Seite dahinter zu verschieben
 function panelReveal(el) {
   const pn = el && el.closest('.panel'); if (!pn) return;
@@ -1149,7 +1107,7 @@ document.addEventListener('click', e => {
   const m = r.querySelector('.mmain'); if (m) m.click();
 });
 
-// ===== Erster Start: Einrichtung in Schritten (nur wenn noch kein Profil gespeichert ist) =====
+// ---------- Erster Start: Einrichtung in Schritten (nur wenn noch kein Profil gespeichert ist) ----------
 const ONB_N = 7; let onbStep = 0;
 const OCK = '<svg class="ock" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function onbOpts(box, sel, val) {
@@ -1199,7 +1157,7 @@ $('#onb').addEventListener('click', e => {
   const o = e.target.closest('.opt'); if (o) { const box = o.parentElement; box.dataset.touched = 1; box.querySelectorAll('.opt').forEach(b => { b.classList.toggle('on', b === o); b.setAttribute('aria-checked', b === o); }); }
 });
 
-// ===== Akzentfarbe =====
+// ---------- Akzentfarbe ----------
 const ACCENTS = [['indigo', 'Indigo', '#5856d6'], ['violett', 'Violett', '#9446d8'], ['pink', 'Pink', '#d93a72'], ['salbei', 'Salbei', '#2f8a5d'], ['ozean', 'Ozean', '#1a6fe0']];
 function applyAccent(a) {
   if (!ACCENTS.some(x => x[0] === a)) a = 'indigo';
@@ -1209,7 +1167,7 @@ function applyAccent(a) {
 }
 $('#swatches').addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (!b) return; P.accent = b.dataset.acc; saveP(); applyAccent(P.accent); });
 
-// ===== Tastatur (iOS): offenes Fenster an den sichtbaren Bereich über der Tastatur anpassen =====
+// ---------- Tastatur (iOS): offenes Fenster an den sichtbaren Bereich über der Tastatur anpassen ----------
 const VV = window.visualViewport;
 function fitSheets() {
   for (const s of document.querySelectorAll('.sheet')) {
@@ -1224,7 +1182,7 @@ new MutationObserver(fitSheets).observe(document.body, { subtree: true, attribut
 // Suchfeld antippen: Fenster nach oben scrollen, damit Suche und Treffer sichtbar bleiben
 $('#q').addEventListener('focus', () => { $('#sheet .panel').scrollTop = 0; });
 
-// ===== Gesten =====
+// ---------- Gesten ----------
 // 1) Fenster ziehen
 const sheetClose = id => { if (id === 'sheet') closeSheet(); else hideSheet($('#' + id)); };
 // 1a) „Hinzufügen“: zwei Höhen (halb/ganz), folgt dem Finger, rastet mit Schwung ein (nur transform → flüssig)
@@ -1320,4 +1278,44 @@ for (const sh of document.querySelectorAll('.sheet:not(#sheet)')) {
   g.addEventListener('touchend', end); g.addEventListener('touchcancel', end);
   g.addEventListener('click', e => { if (Date.now() - lastSwipe < 500) { e.stopPropagation(); e.preventDefault(); } }, true);
 })();
+
+// ---------- Start ----------
+// Startanimation ausblenden, sobald die App bereit ist (mindestens bis der Biss zu sehen war)
+const T0 = performance.now();
+function hideSplash() {
+  const sp = document.getElementById('splash'); if (!sp || sp.dataset.out) return; sp.dataset.out = 1;
+  const wait = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : Math.max(0, 3000 - (performance.now() - T0));
+  setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.remove(), 450); }, wait);
+}
+setTimeout(hideSplash, 6000);
+async function boot() {
+  P = Object.assign({}, DEF, lsGet('profile') || {});
+  let fresh = false;
+  try {
+    const pr = await api('GET', '/api/profile');
+    fresh = !Object.keys(pr).length && !lsGet('profile');
+    if (Object.keys(pr).length) { P = Object.assign({}, DEF, pr); lsSet('profile', P); } else if (lsGet('profile')) saveP();
+    await ensureDay(cur); setSync('Gespeichert');
+  } catch { setSync('Offline'); }
+  applyAccent(P.accent || (() => { try { return localStorage.getItem('teller:accent'); } catch { return null; } })() || 'indigo');
+  // Erst rendern, wenn die Startanimation ruhig steht (sonst ruckelt sie), danach Hintergrundarbeit
+  if (document.getElementById('splash')) await new Promise(r => setTimeout(r, Math.max(0, 1950 - (performance.now() - T0))));
+  $('#appView').hidden = false; $('#tabs').hidden = false;
+  $('#mDate').value = tk();
+  try { show(tab); } finally { hideSplash(); }
+  if (fresh) showOnb();
+  if (document.getElementById('splash')) await new Promise(r => setTimeout(r, Math.max(0, 3500 - (performance.now() - T0))));
+  const t = tk();
+  const cached = lsGet('bls-base'); if (cached) applyBls(cached);
+  api('GET', '/api/bls/codes?c=' + FOODS.filter(f => f.code).map(f => f.code).join(',')).then(r => { applyBls(r.items || []); lsSet('bls-base', r.items || []); }).catch(() => {});
+  $('#sportList').innerHTML = SPORTS.map(s => `<option value="${s[0]}"></option>`).join('');
+  api('GET', `/api/days?from=${shift(t, -366)}&to=${shift(t, 3)}`).then(all => {
+    for (const [k, v] of Object.entries(all)) if (!pending['day-' + k] && k !== cur) { days[k] = Object.assign(emptyDay(), v); if (k >= shift(t, -30)) lsSet('day-' + k, days[k]); loaded.add(k); }
+    if (tab === 'diary') renderDiary();
+  }).catch(() => {});
+}
+// Kein Zoomen per Geste (Safari ignoriert user-scalable=no)
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('gesturechange', e => e.preventDefault());
+boot();
 }
